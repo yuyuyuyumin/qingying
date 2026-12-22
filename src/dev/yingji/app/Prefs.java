@@ -109,7 +109,21 @@ public final class Prefs {
         sp(c).edit().putLong("pending_dl", id).apply();
     }
 
+    /** 记录待安装下载：任务 id、候选线路列表（换行分隔）、当前线路下标。 */
+    public static void setPendingDownload(Context c, long id, String urls, int index) {
+        sp(c).edit().putLong("pending_dl", id).putString("pending_urls", urls)
+                .putInt("pending_idx", index).apply();
+    }
+
+    public static String pendingDownloadUrls(Context c) {
+        return sp(c).getString("pending_urls", "");
+    }
+
+    public static int pendingDownloadIndex(Context c) {
+        return sp(c).getInt("pending_idx", 0);
+    }
+
     public static void clearPendingDownload(Context c) {
-        sp(c).edit().remove("pending_dl").apply();
+        sp(c).edit().remove("pending_dl").remove("pending_urls").remove("pending_idx").apply();
     }
 }

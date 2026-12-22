@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         RouteOverlay.setOwnAppVisible(true);
+        UpdateChecker.onForeground(this);
         if (current >= 0) tabs[current].onShow();
     }
 

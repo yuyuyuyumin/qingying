@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.3-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.4-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -71,8 +71,9 @@
 - 支持重命名、复制、删除；记录卡片可一键回到对应位置。
 
 ### 动态更新
-- 启动时静默检查 `docs/update.json`，版本更高即弹窗提示；
-- 应用内通过系统 DownloadManager 下载 APK，完成后拉起系统安装器；
+- 启动时静默检查 `docs/update.json`，版本更高即弹窗提示；检查失败 12 秒后自动重试一次；
+- 配置读取与安装包下载均支持**多线路并发 / 自动切换**（GitHub Raw、GitHub API、网页直链、jsDelivr 双节点），适配国内网络；
+- 应用内通过系统 DownloadManager 下载 APK，完成后拉起系统安装器；下载失败自动换线重试；
 - 设置 → 关于 → **检查更新** 可手动检查；
 - 支持 `force` 强制更新、“稍后”跳过该版本。
 
@@ -144,23 +145,31 @@
 | 高德底图瓦片 | `*.is.autonavi.com` |
 | OpenStreetMap 底图瓦片 | `tile.openstreetmap.org` |
 | 地点搜索 / 逆地理编码（Photon） | `photon.komoot.io` |
-| 更新检查 / 下载新版本 | `raw.githubusercontent.com`、`github.com` |
+| 更新检查 / 下载新版本 | `raw.githubusercontent.com`、`api.github.com`、`github.com`、`cdn.jsdelivr.net`、`fastly.jsdelivr.net`、`gcore.jsdelivr.net` |
 
 除上述请求外，应用不会向其他服务器发送数据，也不包含广告或统计组件。
 
 ## 动态更新
 
-仓库里的 [`docs/update.json`](docs/update.json) 就是动态更新配置，客户端固定读取：
+仓库里的 [`docs/update.json`](docs/update.json) 就是动态更新配置。客户端会**并发尝试以下多条线路**，任一条返回合法配置即采用并取消其余请求，适配国内网络：
 
 ```
-https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
+https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json          (Raw)
+https://api.github.com/repos/yuyuyuyumin/qingying/contents/docs/update.json?ref=main  (API 原始内容)
+https://github.com/yuyuyuyumin/qingying/raw/main/docs/update.json                     (网页直链)
+https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json             (jsDelivr Fastly)
+https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json              (jsDelivr Gcore)
 ```
 
 ```json
 {
-  "versionCode": 5,
-  "versionName": "1.1.3",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.3/qingying-1.1.3.apk",
+  "versionCode": 6,
+  "versionName": "1.1.4",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.4/qingying-1.1.4.apk",
+  "apkMirrors": [
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.4.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.4.apk"
+  ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
   "publishedAt": "2026-12-22"
@@ -172,6 +181,8 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 | `versionCode` | 整数；大于当前安装包构建号时才会提示更新 |
 | `versionName` | 新版本显示名称 |
 | `apkUrl` | 新版本 APK 的下载直链（GitHub Releases 资产地址） |
+| `apkMirrors` | 可选；备用下载线路数组，主线路失败时按顺序自动切换重试 |
+| `apkMirrors` | 可选；备用下载线路数组，主线路失败时按顺序自动切换重试 |
 | `notes` | 更新说明，在更新弹窗中展示，支持 `\n` 换行 |
 | `force` | `true` 时不可跳过、不可点击外部或返回关闭 |
 | `publishedAt` | 发布日期，供记录使用（客户端不强制校验） |
@@ -179,11 +190,11 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.3`），上传构建产物 APK，命名为 `qingying-1.1.3.apk`；
-3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`notes` 并提交；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.4`），上传构建产物 APK，命名为 `qingying-1.1.4.apk`；
+3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
-> 更新下载与安装：优先使用系统 DownloadManager 下载到「下载」目录；下载完成后自动拉起系统安装器。若未开启“安装未知应用”，会先跳到系统授权页，授权后再次点击「检查更新」即可继续。
+> 更新下载与安装：使用系统 DownloadManager 下载到「下载」目录；主线路失败会自动切换 `apkMirrors` 备用线路重试。下载完成后自动拉起系统安装器；若未开启“安装未知应用”，会先跳到系统授权页，返回应用后自动继续安装。启动静默检查失败会在 12 秒后自动重试一次；手动「检查更新」会提示“正在检查”与失败原因。
 
 ## 捐赠页与你的赞赏码（隐私说明）
 
@@ -273,7 +284,7 @@ python3 build.py
 底图可能受网络限制。可在「设置 → 地图底图」切换高德地图 / OpenStreetMap；地点搜索依赖 Photon 服务，请检查网络后重试，或直接输入“纬度, 经度”。
 
 **Q：检查更新失败或没有提示？**
-自动检查要求能访问 `raw.githubusercontent.com`，且 `docs/update.json` 中 `versionCode` 大于当前版本；可到「设置 → 关于 → 检查更新」手动检查以获取明确反馈。
+自动检查会**并发尝试 5 条线路**（GitHub Raw / API / 网页直链 / jsDelivr 双节点），并校验 `versionCode` 是否大于当前版本；仍失败时多为网络不可用，可在网络恢复后到「设置 → 关于 → 检查更新」重试（启动失败 12 秒也会自动重试一次）。
 
 **Q：更新时提示“签名不一致 / 无法安装”？**
 新旧版本使用了不同的签名密钥。请使用同一密钥库重新构建；已安装旧签名的用户需要卸载重装（本机数据会清除）。
