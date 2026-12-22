@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.1-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.3-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -43,14 +43,16 @@
 - 底图可在 **高德地图**（默认，国内加载快，GCJ-02 显示转换）与 **OpenStreetMap**（WGS-84，需可访问海外网络）之间切换；
 - 地点搜索与逆地理编码使用 [Photon](https://photon.komoot.io/)（OpenStreetMap 数据）；
 - 支持直接输入 `纬度, 经度`（如 `39.9042, 116.4074`）；
-- 数据模型统一为 WGS-84，可在设置里选择上报时转为 GCJ-02。
+- 数据模型统一为 WGS-84，可在设置里选择上报时转为 GCJ-02；
+- 默认视角贴近街区，最高可放大到 20 级：超出底图瓦片级别时，自动用最高级瓦片平滑放大显示。
 
 ### 路线编辑与回放
 - 最多 **50** 个途经点：点地图按顺序添加；点选标记后可点地图移动，或删除该点；
 - 实时统计途经点数、全程距离、按当前速度模式估算的时长；
 - 三种速度模式：**步行 / 跑步 / 骑行**；三种播放方式：**单次 / 循环 / 往返**；
 - 回放状态：已走里程、剩余里程、剩余时间、进度条；支持暂停 / 继续 / 停止；
-- 模拟进行中会锁定节点编辑，避免修改正在回放的路线。
+- 模拟进行中会锁定节点编辑，避免修改正在回放的路线；
+- 新建路线自动以当前模拟位置（或真实位置）为中心，不再固定在北京；编辑面板默认收起，点面板右上角箭头展开速度 / 播放方式等设置，把地图留给途经点编辑。
 
 ### 路线悬浮窗
 - 路线模拟时，在其他应用上层显示可拖动的控制小窗；回到「轻盈」时自动隐藏；
@@ -156,9 +158,9 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 
 ```json
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.1/qingying-1.1.1.apk",
+  "versionCode": 5,
+  "versionName": "1.1.3",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.3/qingying-1.1.3.apk",
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
   "publishedAt": "2026-12-22"
@@ -177,7 +179,7 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.1`），上传构建产物 APK，命名为 `qingying-1.1.1.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.3`），上传构建产物 APK，命名为 `qingying-1.1.3.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 

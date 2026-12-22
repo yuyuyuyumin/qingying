@@ -45,6 +45,11 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
     private int selected = -1;
     private boolean suppressName;
     private boolean resumed;
+    /** 中间设置区（速度 / 播放方式 / 提示 / 途经点 / 删除操作），可收起以放大地图。 */
+    private LinearLayout settingsGroup;
+    private ImageView collapseBtn;
+    private boolean panelCollapsed = true;
+    private boolean initialCenterDone = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,10 +83,13 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
 
         if (!route.points.isEmpty()) {
             Place c = route.points.get(route.points.size() / 2);
-            map.setView(c.lat, c.lng, 15.2f);
+            map.setView(c.lat, c.lng, 16.8f);
+            initialCenterDone = true;
         } else {
-            map.setView(39.90872, 116.39745, 14.2f);
+            // 新建路线：落在当前模拟位置；没有模拟时落在真实位置；两者都没有才用默认城市兜底
+            centerOnCurrentFix(false);
         }
+        applyPanelState();
         refreshAll();
     }
 
@@ -148,34 +156,57 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         LinearLayout panel = Ui.col(this);
         panel.setBackground(Ui.roundTop(Ui.SURFACE, 24, this));
         panel.setElevation(Ui.dpf(this, 12));
-        panel.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 12));
+        panel.setPadding(Ui.dp(this, 16), Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 10));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM;
         root.addView(panel, lp);
 
+        FrameLayout handleRow = new FrameLayout(this);
         View handle = new View(this);
         handle.setBackground(Ui.round(0xFF4A4E55, 2, this));
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 4));
-        hlp.gravity = Gravity.CENTER_HORIZONTAL;
-        panel.addView(handle, hlp);
+        FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 4));
+        hlp.gravity = Gravity.CENTER;
+        handleRow.addView(handle, hlp);
+        collapseBtn = new ImageView(this);
+        collapseBtn.setImageResource(R.drawable.ic_expand);
+        collapseBtn.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.WHITE));
+        collapseBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        collapseBtn.setPadding(Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7));
+        collapseBtn.setBackground(Ui.borderlessRipple());
+        collapseBtn.setClickable(true);
+        collapseBtn.setFocusable(true);
+        collapseBtn.setContentDescription("收起或展开路线设置");
+        FrameLayout.LayoutParams cbLp = new FrameLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32));
+        cbLp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        handleRow.addView(collapseBtn, cbLp);
+        handleRow.setOnClickListener(v -> togglePanel());
+        panel.addView(handleRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 32)));
 
         statsTv = Ui.tv(this, "", 14, Ui.TEXT2, false);
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        stlp.topMargin = Ui.dp(this, 8);
+        stlp.topMargin = Ui.dp(this, 4);
         panel.addView(statsTv, stlp);
+
+        // 可收起的设置区，地图默认露出更多空间
+        settingsGroup = Ui.col(this);
+        panel.addView(settingsGroup, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // 速度模式
         LinearLayout speedRow = Ui.row(this);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = Ui.dp(this, 8);
-        panel.addView(speedRow, slp);
+        slp.topMargin = Ui.dp(this, 6);
+        settingsGroup.addView(speedRow, slp);
         for (int i = 0; i < 3; i++) {
             final String mode = SPEED[i];
             TextView chip = Ui.chip(this, Prefs.speedLabel(mode));
             chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(13);
+            chip.setPadding(Ui.dp(this, 8), Ui.dp(this, 5), Ui.dp(this, 8), Ui.dp(this, 5));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             clp.leftMargin = i == 0 ? 0 : Ui.dp(this, 6);
             clp.rightMargin = i == 2 ? 0 : Ui.dp(this, 6);
@@ -192,13 +223,15 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         LinearLayout playRow = Ui.row(this);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.topMargin = Ui.dp(this, 6);
-        panel.addView(playRow, plp);
+        plp.topMargin = Ui.dp(this, 4);
+        settingsGroup.addView(playRow, plp);
         String[] playNames = {"单次", "循环", "往返"};
         for (int i = 0; i < 3; i++) {
             final String mode = PLAY[i];
             TextView chip = Ui.chip(this, playNames[i]);
             chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(13);
+            chip.setPadding(Ui.dp(this, 8), Ui.dp(this, 5), Ui.dp(this, 8), Ui.dp(this, 5));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             clp.leftMargin = i == 0 ? 0 : Ui.dp(this, 6);
             clp.rightMargin = i == 2 ? 0 : Ui.dp(this, 6);
@@ -214,16 +247,16 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         hintTv = Ui.tv(this, "", 12, Ui.TEXT3, false);
         LinearLayout.LayoutParams htlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        htlp.topMargin = Ui.dp(this, 8);
-        panel.addView(hintTv, htlp);
+        htlp.topMargin = Ui.dp(this, 6);
+        settingsGroup.addView(hintTv, htlp);
 
         // 途经点横向列表
         chipsScroll = new HorizontalScrollView(this);
         chipsScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout.LayoutParams cslp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cslp.topMargin = Ui.dp(this, 6);
-        panel.addView(chipsScroll, cslp);
+        cslp.topMargin = Ui.dp(this, 4);
+        settingsGroup.addView(chipsScroll, cslp);
         chipsRow = Ui.row(this);
         chipsScroll.addView(chipsRow);
 
@@ -231,7 +264,7 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         LinearLayout.LayoutParams ealp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ealp.topMargin = Ui.dp(this, 2);
-        panel.addView(editActions, ealp);
+        settingsGroup.addView(editActions, ealp);
         TextView deleteBtn = Ui.textBtn(this, "删除该点", Ui.WHITE);
         deleteBtn.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_delete, 0, 0, 0);
         deleteBtn.setCompoundDrawableTintList(ColorStateList.valueOf(Ui.RED));
@@ -255,11 +288,11 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         startWrap = Ui.col(this);
         LinearLayout.LayoutParams swlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        swlp.topMargin = Ui.dp(this, 8);
+        swlp.topMargin = Ui.dp(this, 6);
         panel.addView(startWrap, swlp);
         startBtn = Ui.btn(this, "开始模拟", true);
         startBtn.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 46)));
         startBtn.setOnClickListener(v -> onStartClick());
         startWrap.addView(startBtn);
 
@@ -302,6 +335,33 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         stopBtn.setLayoutParams(sblp);
         stopBtn.setOnClickListener(v -> MockService.stop(this));
         ctrlBtns.addView(stopBtn);
+    }
+
+    /** 让地图落到当前模拟位置（优先）或真实位置；onlyIfFix 为 true 时没有定位则不动。 */
+    private void centerOnCurrentFix(boolean onlyIfFix) {
+        if (SimState.hasSimPos()) {
+            map.setView(SimState.lat, SimState.lng, 17.2f);
+            initialCenterDone = true;
+        } else if (SimState.hasReal) {
+            map.setView(SimState.realLat, SimState.realLng, 17.2f);
+            initialCenterDone = true;
+        } else if (!onlyIfFix) {
+            map.setView(39.90872, 116.39745, 15.8f);
+        }
+    }
+
+    private void togglePanel() {
+        panelCollapsed = !panelCollapsed;
+        applyPanelState();
+    }
+
+    private void applyPanelState() {
+        if (settingsGroup != null) {
+            settingsGroup.setVisibility(panelCollapsed ? View.GONE : View.VISIBLE);
+        }
+        if (collapseBtn != null) {
+            collapseBtn.setImageResource(panelCollapsed ? R.drawable.ic_expand : R.drawable.ic_compress);
+        }
     }
 
     // ---------------- 编辑逻辑 ----------------
@@ -449,6 +509,8 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
                 String name = p.name == null ? "" : p.name.trim();
                 String label = (i + 1) + " · " + (name.isEmpty() ? Geo.formatCoord(p.lat, p.lng) : name);
                 TextView chip = Ui.chip(this, label);
+                chip.setTextSize(13);
+                chip.setPadding(Ui.dp(this, 8), Ui.dp(this, 5), Ui.dp(this, 8), Ui.dp(this, 5));
                 Ui.styleChip(chip, i == selected, this);
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -456,7 +518,7 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
                 final int idx = i;
                 chip.setOnClickListener(v -> {
                     selected = idx;
-                    map.animateTo(p.lat, p.lng, Math.max(map.zoom(), 15.5f));
+                    map.animateTo(p.lat, p.lng, Math.max(map.zoom(), 17.0f));
                     refreshAll();
                 });
                 chipsRow.addView(chip, clp);
@@ -510,6 +572,9 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
     @Override
     public void onSimChanged() {
         if (!resumed) return;
+        if (!initialCenterDone && route.points.isEmpty() && (SimState.hasSimPos() || SimState.hasReal)) {
+            centerOnCurrentFix(true);
+        }
         if (isRunningThis()) {
             boolean structural = startWrap.getVisibility() != View.GONE;
             if (structural) refreshAll();
@@ -530,6 +595,7 @@ public class RouteEditorActivity extends Activity implements SimState.Listener {
         resumed = true;
         RouteOverlay.setOwnAppVisible(true);
         SimState.addListener(this);
+        if (!initialCenterDone && route.points.isEmpty()) centerOnCurrentFix(true);
         refreshAll();
     }
 

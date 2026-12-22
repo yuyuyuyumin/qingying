@@ -52,8 +52,8 @@ public class LocationTab implements MainTab, SimState.Listener {
         root = new FrameLayout(act);
         map = new MapView(act);
         map.setSource(Prefs.mapSource(act));
-        map.setView(SimState.hasSimPos() ? SimState.lat : 39.90872,
-                SimState.hasSimPos() ? SimState.lng : 116.39745, 14.6f);
+        if (SimState.hasSimPos()) map.setView(SimState.lat, SimState.lng, 17.2f);
+        else map.setView(39.90872, 116.39745, 15.6f);
         map.setListener(new MapView.OnMapListener() {
             @Override
             public void onMapTap(double lat, double lng) {
@@ -131,7 +131,7 @@ public class LocationTab implements MainTab, SimState.Listener {
             return;
         }
         if (SimState.hasReal) {
-            map.animateTo(SimState.realLat, SimState.realLng, Math.max(map.zoom(), 16f));
+            map.animateTo(SimState.realLat, SimState.realLng, Math.max(map.zoom(), 17.2f));
             if (sel == null && !SimState.isRunning()) {
                 Place p = new Place(Storage.newId(), "我的位置", "", SimState.realLat, SimState.realLng);
                 selectPlace(p, false);
@@ -328,7 +328,7 @@ public class LocationTab implements MainTab, SimState.Listener {
         sel = p;
         reverseLoading = false;
         map.setPins(Collections.singletonList(new MapView.Pin(p.lat, p.lng, Ui.PIN_RED, null, false, null)));
-        if (center) map.animateTo(p.lat, p.lng, Math.max(map.zoom(), 15.8f));
+        if (center) map.animateTo(p.lat, p.lng, Math.max(map.zoom(), 16.8f));
         refresh();
     }
 
@@ -452,10 +452,13 @@ public class LocationTab implements MainTab, SimState.Listener {
             autoCentered = true;
             Place p = new Place(Storage.newId(), "我的位置", "", SimState.realLat, SimState.realLng);
             selectPlace(p, false);
-            map.animateTo(p.lat, p.lng, 16f);
+            map.animateTo(p.lat, p.lng, 17.2f);
             reverseGeocode(p);
         }
-        if (shown && !SimState.isRunning()) refresh();
+        if (shown && !SimState.isRunning()) {
+            refresh();
+            SimState.notifyChanged();
+        }
     }
 
     private void stopRealLocation() {

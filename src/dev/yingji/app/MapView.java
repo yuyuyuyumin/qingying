@@ -65,7 +65,7 @@ public class MapView extends View {
 
     private static final int TILE = 256;
     private static final int MIN_Z = 3;
-    private static final int MAX_Z = 19; // 硬上限；实际按底图在 maxZoom() 中限制 // 硬上限；实际按底图在 maxZoom() 中限制
+    private static final int MAX_Z = 19; // OSM 瓦片最高级别；高德栅格最高为 18
     private static final int MAX_MEM_TILES = 48;
 
     private final LruCache<String, Bitmap> memCache = new LruCache<String, Bitmap>(MAX_MEM_TILES) {
@@ -264,9 +264,14 @@ public class MapView extends View {
 
     // ---------------- 投影 ----------------
 
-    /** 各底图可用的最大级别：高德栅格瓦片到 18，OSM 到 19。 */
-    private int maxZoom() {
+    /** 各底图可用的最高瓦片级别：高德栅格到 18，OSM 到 19。 */
+    private int maxTileZ() {
         return "amap".equals(source) ? 18 : MAX_Z;
+    }
+
+    /** 允许放大到 20 级：超过瓦片级别后由最高级瓦片放大显示，获得更近的街区视角。 */
+    private int maxZoom() {
+        return 20;
     }
 
     private float clampZoom(float z) {
@@ -274,7 +279,8 @@ public class MapView extends View {
     }
 
     private int zInt() {
-        return Math.max(MIN_Z, Math.min(maxZoom(), (int) Math.floor(zoom)));
+        // 以可用瓦片级别为准，缩放倍数由 scale() 承担，避免请求不存在的 19/20 级瓦片
+        return Math.max(MIN_Z, Math.min(maxTileZ(), (int) Math.floor(zoom)));
     }
 
     private double scale() {
