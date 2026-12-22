@@ -1,7 +1,7 @@
 {
   "versionCode": 3,
   "versionName": "1.1.1",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.1.apk",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.1/qingying-1.1.1.apk",
   "notes": "· 地图双指缩放更跟手；放大到高倍时自动用上级瓦片补位，不再出现空白\n· 捐赠页改用微信赞赏码（长期有效、不显示实名），页面支持相册查看与感谢反馈\n· 修复与优化若干交互细节",
   "force": false,
   "publishedAt": "2026-12-22"
