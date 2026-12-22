@@ -1,0 +1,20 @@
+# Build output & local signing material
+build/
+*.keystore
+*.jks
+*.apk
+*.aab
+local.properties
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE / OS
+.idea/
+.gradle/
+.DS_Store
+Thumbs.db
+
+# 个人收款码图片（自行添加，不提交）
+res/drawable-nodpi/donate_qr.png
