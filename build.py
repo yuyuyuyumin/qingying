@@ -16,8 +16,8 @@ GEN = os.path.join(BUILD, "gen")
 CLASSES = os.path.join(BUILD, "classes")
 DEX = os.path.join(BUILD, "dex")
 APK = os.path.join(BUILD, "qingying.apk")
-VERSION_NAME = "1.1.0"
-VERSION_CODE = "2"
+VERSION_NAME = "1.1.1"
+VERSION_CODE = "3"
 IS_WIN = os.name == "nt"
 
 

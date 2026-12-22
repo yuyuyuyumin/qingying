@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.0-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.1-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -75,9 +75,9 @@
 - 支持 `force` 强制更新、“稍后”跳过该版本。
 
 ### 捐赠开发者
-- 设置页提供简约的「捐赠开发者」页面：真诚的说明、金额选项（¥5 / ¥10 / ¥20 / ¥50 / 自定义）、感谢反馈与捐赠说明；
-- **公开源码默认不含收款码图片**：没有收款码资源时，捐赠页只显示说明与占位提示，支付按钮自动隐藏；
-- 详细隐私与合规说明见 [捐赠页与你的收款码](#捐赠页与你的收款码隐私说明)。
+- 设置页提供简约的「捐赠开发者」页面：真诚的说明、金额选项（¥5 / ¥10 / ¥20 / ¥50 / 自定义）、**微信赞赏码**与相册入口、感谢反馈与捐赠说明；
+- 仓库内置微信赞赏码（长期有效、默认不展示实名，单笔限额以微信规则为准）；删除该图片重新构建时，捐赠页会自动隐藏支付按钮，只保留说明与占位提示；
+- 详细隐私与合规说明见 [捐赠页与你的赞赏码](#捐赠页与你的赞赏码隐私说明)。
 
 ## 界面预览
 
@@ -96,7 +96,7 @@
   <sub>路线悬浮控制窗：在其他应用上层查看进度、调速、暂停或停止</sub>
 </p>
 
-> 截图已隐去收款码、真实位置与个人支持记录。
+> 截图仅展示页面顶部说明，不包含赞赏码、真实位置与个人支持记录。
 
 ## 快速开始
 
@@ -156,9 +156,9 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 
 ```json
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.0/qingying-1.1.0.apk",
+  "versionCode": 3,
+  "versionName": "1.1.1",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.1/qingying-1.1.1.apk",
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
   "publishedAt": "2026-12-22"
@@ -177,20 +177,20 @@ https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/docs/update.json
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.0`），上传**公开构建**（不含收款码）的 APK，命名为 `qingying-1.1.0.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.1`），上传构建产物 APK，命名为 `qingying-1.1.1.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
 > 更新下载与安装：优先使用系统 DownloadManager 下载到「下载」目录；下载完成后自动拉起系统安装器。若未开启“安装未知应用”，会先跳到系统授权页，授权后再次点击「检查更新」即可继续。
 
-## 捐赠页与你的收款码（隐私说明）
+## 捐赠页与你的赞赏码（隐私说明）
 
-- 本仓库**默认不包含任何收款码图片**，界面截图也隐去了收款码与个人支持记录；未内置收款码时，捐赠页会自动隐藏支付按钮，只保留说明与占位提示。
-- 想为自己的构建启用捐赠页：把你的收款码裁成干净的白色卡片区域，保存为 `res/drawable-nodpi/donate_qr.png`，重新执行 `python3 build.py` 即可。页面会内嵌收款码，并提供“打开相册查看收款码”与感谢反馈。
+- 本仓库内置一张**微信赞赏码**（`res/drawable-nodpi/donate_qr.png`）：微信官方长期有效的静态码，默认展示昵称 / 头像而非实名，单笔限额以微信支付规则为准；界面截图只展示页面顶部说明，不包含赞赏码与个人支持记录。
+- 想换成自己的：用你自己的微信赞赏码替换 `res/drawable-nodpi/donate_qr.png`（裁成干净的白色卡片区域），重新执行 `python3 build.py` 即可。删除该图片重新构建时，捐赠页会自动隐藏支付按钮，只保留说明与占位提示。
 - 请自行判断并承担责任：
-  - 带实名的个人收款码一旦提交到公开仓库就是公开信息。本仓库 `.gitignore` 已忽略该图片路径，建议不要把收款码提交到公开仓库；
-  - 微信 / 支付宝个人收款码仅适合小额、自愿的赞赏（赠与），不要用于经营性收款，也不要把个人赞赏写成“公开募捐”；感谢记录只保存在本机，无法核验是否实际到账；
-  - 上架应用商店（Google Play 或国内商店）前，请按对应商店的支付政策处理捐赠入口：默认不内置收款码的构建不会展示支付按钮。
+  - 不要把你带实名的个人收款码提交到公开仓库；提交前确认图片是不含实名的赞赏码；
+  - 赞赏仅适合小额、自愿的个人赠与，不要用于经营性收款，也不要把个人赞赏写成“公开募捐”；感谢记录只保存在本机，无法核验是否实际到账；
+  - 上架应用商店（Google Play 或国内商店）前，请按对应商店的支付政策处理捐赠入口：删除赞赏码的构建不会展示支付按钮。
 
 ## 构建
 

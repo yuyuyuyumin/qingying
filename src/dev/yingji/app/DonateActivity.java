@@ -247,11 +247,11 @@ public class DonateActivity extends Activity {
         else customChip.setText("自定义");
         amountHintTv.setText("已选择 " + amountText() + " · 量力而行，心意最重要");
         if (hasQr) {
-            payBtn.setText("打开相册查看收款码（" + amountText() + "）");
-            payNoteTv.setText("收款码也保存在手机相册里，方便随时取用。"
-                    + "\n扫码后按所选的 " + amountText() + " 支持即可；金额只是参考，量力而行。");
+            payBtn.setText("打开相册查看赞赏码（" + amountText() + "）");
+            payNoteTv.setText("赞赏码也保存在手机相册里，方便随时取用。"
+                    + "\n用微信扫一扫，按所选的 " + amountText() + " 赞赏即可；金额只是参考，量力而行。");
         } else {
-            payNoteTv.setText("当前构建未内置收款码，捐赠入口不可用；如需支持开发者，请通过项目主页了解。");
+            payNoteTv.setText("当前构建未内置赞赏码，捐赠入口不可用；如需支持开发者，请通过项目主页了解。");
         }
     }
 
@@ -263,13 +263,13 @@ public class DonateActivity extends Activity {
         card.setPadding(dp(16), dp(16), dp(16), dp(16));
 
         LinearLayout headRow = Ui.row(this);
-        headRow.addView(Ui.tv(this, "扫码捐赠", 15, Ui.WHITE, true));
+        headRow.addView(Ui.tv(this, "扫码赞赏", 15, Ui.WHITE, true));
         View spacer = new View(this);
         headRow.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
-        headRow.addView(Ui.badge(this, "微信支付", Ui.SURFACE_2, Ui.WHITE));
+        headRow.addView(Ui.badge(this, "微信赞赏码", Ui.SURFACE_2, Ui.WHITE));
         card.addView(headRow);
 
-        TextView sub = Ui.tv(this, "打开微信扫一扫，或长按识别下面的收款码", 12, Ui.WHITE, false);
+        TextView sub = Ui.tv(this, "打开微信扫一扫，或长按识别下面的赞赏码", 12, Ui.WHITE, false);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(3);
@@ -286,7 +286,7 @@ public class DonateActivity extends Activity {
             qr.setImageResource(qrRes);
             qr.setAdjustViewBounds(true);
             qr.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            qr.setContentDescription("微信收款码");
+            qr.setContentDescription("微信赞赏码");
             FrameLayout.LayoutParams qlp = new FrameLayout.LayoutParams(
                     dp(230), ViewGroup.LayoutParams.WRAP_CONTENT);
             qlp.gravity = Gravity.CENTER;
@@ -295,7 +295,7 @@ public class DonateActivity extends Activity {
             qrWrap.setBackground(Ui.round(Ui.SURFACE_2, 18, this));
             qrWrap.setPadding(dp(18), dp(20), dp(18), dp(20));
             TextView ph = Ui.tv(this,
-                    "此构建未内置收款码\n\n将你的收款码保存为\nres/drawable-nodpi/donate_qr.png 后重新构建即可显示",
+                    "此构建未内置赞赏码\n\n将你的赞赏码保存为\nres/drawable-nodpi/donate_qr.png 后重新构建即可显示",
                     12, Ui.WHITE, false);
             ph.setGravity(Gravity.CENTER);
             ph.setLineSpacing(dp(3), 1f);
@@ -315,7 +315,7 @@ public class DonateActivity extends Activity {
         nlp.topMargin = dp(12);
         card.addView(payNoteTv, nlp);
 
-        payBtn = Ui.btn(this, "打开相册查看收款码", true);
+        payBtn = Ui.btn(this, "打开相册查看赞赏码", true);
         payBtn.setTextSize(15);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(50));
@@ -344,8 +344,8 @@ public class DonateActivity extends Activity {
     private void onPayClick() {
         final String amt = amountText();
         new AlertDialog.Builder(this)
-                .setTitle("去相册扫码捐赠 " + amt)
-                .setMessage("收款码也保存在相册中。打开相册后，用常用的支付应用扫码，按 " + amt + " 支付即可。\n\n金额只是心意的参考，不合适就回来换一个。")
+                .setTitle("去相册扫码赞赏 " + amt)
+                .setMessage("赞赏码也保存在相册中。打开相册后，用微信扫一扫，按 " + amt + " 赞赏即可。\n\n金额只是心意的参考，不合适就回来换一个。")
                 .setPositiveButton("打开相册", (d, w) -> {
                     markDonated();
                     openGallery();
@@ -384,7 +384,7 @@ public class DonateActivity extends Activity {
             return;
         } catch (Exception ignored) {
         }
-        Ui.snackbar(this, "没有找到相册应用，收款码就在上方，直接扫码即可");
+        Ui.snackbar(this, "没有找到相册应用，赞赏码就在上方，用微信扫一扫即可");
     }
 
     // ---------------- 感谢反馈 ----------------
@@ -437,7 +437,8 @@ public class DonateActivity extends Activity {
                 "· 捐赠完全出于自愿，不解锁任何功能，也不影响后续更新与使用。",
                 "· 这是个人之间的自愿赞赏（赠与），不属于经营性收款，也不是公开募捐，请勿理解为购买商品或服务。",
                 "· 款项主要用于补贴开发与测试占用的课余时间，以及后续新机型、新系统的适配。",
-                "· 个人收款，无法开具发票，也不支持退款，请量力而行。",
+                "· 微信赞赏码长期有效、默认展示昵称或头像而非实名，单笔限额以微信支付规则为准。",
+                "· 个人赞赏，无法开具发票，也不支持退款，请量力而行。",
                 "· 捐赠记录只保存在本机（无法核验是否实际到账），应用不会上传或收集任何支付信息。",
                 "· 未成年人请在监护人知情同意后操作。"
         };

@@ -16,5 +16,3 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# 个人收款码图片（自行添加，不提交）
-res/drawable-nodpi/donate_qr.png

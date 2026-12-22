@@ -65,7 +65,7 @@ public class MapView extends View {
 
     private static final int TILE = 256;
     private static final int MIN_Z = 3;
-    private static final int MAX_Z = 19;
+    private static final int MAX_Z = 19; // 硬上限；实际按底图在 maxZoom() 中限制 // 硬上限；实际按底图在 maxZoom() 中限制
     private static final int MAX_MEM_TILES = 48;
 
     private final LruCache<String, Bitmap> memCache = new LruCache<String, Bitmap>(MAX_MEM_TILES) {
@@ -133,7 +133,9 @@ public class MapView extends View {
         scaleDetector = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScale(ScaleGestureDetector d) {
-                zoomAround(zoom * d.getScaleFactor(), d.getFocusX(), d.getFocusY());
+                // 打薄双指缩放系数，避免轻轻一捏就跨过好几级
+                float factor = (float) Math.pow(d.getScaleFactor(), 0.52f);
+                zoomAround(zoom * factor, d.getFocusX(), d.getFocusY());
                 return true;
             }
         });
@@ -262,12 +264,17 @@ public class MapView extends View {
 
     // ---------------- 投影 ----------------
 
-    private static float clampZoom(float z) {
-        return Math.max(MIN_Z, Math.min(MAX_Z, z));
+    /** 各底图可用的最大级别：高德栅格瓦片到 18，OSM 到 19。 */
+    private int maxZoom() {
+        return "amap".equals(source) ? 18 : MAX_Z;
+    }
+
+    private float clampZoom(float z) {
+        return Math.max(MIN_Z, Math.min(maxZoom(), z));
     }
 
     private int zInt() {
-        return Math.max(MIN_Z, Math.min(MAX_Z, (int) Math.floor(zoom)));
+        return Math.max(MIN_Z, Math.min(maxZoom(), (int) Math.floor(zoom)));
     }
 
     private double scale() {
@@ -424,6 +431,25 @@ public class MapView extends View {
         return null;
     }
 
+    /** 仅从内存/磁盘缓存取瓦片（不发起网络请求），用于高倍缩放时的父级瓦片兜底。 */
+    private Bitmap cachedTile(int z, int x, int y) {
+        int n = 1 << z;
+        int tx = ((x % n) + n) % n;
+        if (y < 0 || y >= n) return null;
+        String key = tileKey(z, tx, y);
+        Bitmap mem = memCache.get(key);
+        if (mem != null) return mem;
+        File f = tileFile(z, tx, y);
+        if (f.exists() && f.length() > 64) {
+            Bitmap d = BitmapFactory.decodeFile(f.getAbsolutePath());
+            if (d != null) {
+                memCache.put(key, d);
+                return d;
+            }
+        }
+        return null;
+    }
+
     // ---------------- 绘制 ----------------
 
     @Override
@@ -455,6 +481,27 @@ public class MapView extends View {
                 if (bmp != null) {
                     dst.set(sx, sy, sx + size, sy + size);
                     canvas.drawBitmap(bmp, src, dst, tilePaint);
+                } else {
+                    // 当前级别瓦片缺失/未加载时，用已缓存的上级瓦片对应象限放大补位，避免空白
+                    Bitmap parent = null;
+                    Rect psrc = new Rect();
+                    for (int k = 1; k <= 3 && parent == null; k++) {
+                        int pz = z - k;
+                        if (pz < MIN_Z) break;
+                        int ptx = tx >> k, pty = ty >> k;
+                        if (pty < 0 || pty >= (1 << pz)) break;
+                        Bitmap pb = cachedTile(pz, ptx, pty);
+                        if (pb != null) {
+                            int sub = TILE >> k;
+                            int cx = tx - (ptx << k), cy = ty - (pty << k);
+                            psrc.set(cx * sub, cy * sub, cx * sub + sub, cy * sub + sub);
+                            parent = pb;
+                        }
+                    }
+                    if (parent != null) {
+                        dst.set(sx, sy, sx + size, sy + size);
+                        canvas.drawBitmap(parent, psrc, dst, tilePaint);
+                    }
                 }
             }
         }
