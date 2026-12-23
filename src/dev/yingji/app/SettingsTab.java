@@ -696,12 +696,12 @@ public class SettingsTab implements MainTab, SimState.Listener {
         TextView tip = Ui.tv(act, "按当前格式 " + name + " 输入纬度、经度；也可把“纬度, 经度”整段粘贴到任一栏。", 12, Ui.TEXT2, false);
         tip.setLineSpacing(Ui.dpf(act, 2), 1f);
         box.addView(tip);
-        final EditText latEt = coordinateInput("纬度，如 24.37723");
+        final EditText latEt = coordinateInput("纬度，如 40.712742");
         LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp1.topMargin = Ui.dp(act, 10);
         box.addView(latEt, lp1);
-        final EditText lngEt = coordinateInput("经度，如 109.52395");
+        final EditText lngEt = coordinateInput("经度，如 -74.013382");
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp2.topMargin = Ui.dp(act, 8);
