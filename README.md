@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.5-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.5--fix1-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -44,7 +44,7 @@
 - 自绘瓦片地图：平移、双指缩放、点按选点、标记与路线折线；
 - 底图可在 **高德地图**（默认，国内加载快，GCJ-02 显示转换）与 **OpenStreetMap**（WGS-84，需可访问海外网络）之间切换；
 - 地点搜索与逆地理编码使用 [Photon](https://photon.komoot.io/)（OpenStreetMap 数据）；
-- 经纬度输入独立放在「设置 → 定位经纬度」：可分别填纬度/经度或粘贴 `纬度, 经度`（如 `24.37723, 109.52395`），选择“定位到地图”或“定位并开始模拟”；
+- 经纬度输入独立放在「设置 → 定位经纬度」：可分别填纬度/经度或粘贴 `纬度, 经度`（如 `40.712742, -74.013382`），选择“定位到地图”或“定位并开始模拟”；
 - 经纬度显示 / 输入格式与上报给系统的坐标系均支持 **WGS-84 / GCJ-02 / BD-09** 三选一（内部统一按 WGS-84 计算，避免不同地图坐标系混淆导致“不准”）；
 - 数据模型统一为 WGS-84，可在设置里选择上报时转为 GCJ-02；
 - 默认视角贴近街区，最高可放大到 20 级：超出底图瓦片级别时，自动用最高级瓦片平滑放大显示。
@@ -92,8 +92,6 @@
 - 应用内通过系统 DownloadManager 下载 APK，完成后拉起系统安装器；下载失败自动换线重试；
 - 设置 → 关于 → **检查更新** 可手动检查；
 - 支持 `force` 强制更新、“稍后”跳过该版本。
-
-
 
 ## 界面预览
 
@@ -176,12 +174,12 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 
 ```json
 {
-  "versionCode": 7,
-  "versionName": "1.1.5",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5/qingying-1.1.5.apk",
+  "versionCode": 8,
+  "versionName": "1.1.5-fix1",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5-fix1/qingying-1.1.5-fix1.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5-fix1.apk"
   ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
@@ -203,7 +201,7 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.5`），上传构建产物 APK，命名为 `qingying-1.1.5.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.5-fix1`），上传构建产物 APK，命名为 `qingying-1.1.5-fix1.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
@@ -243,7 +241,8 @@ python3 build.py
 
 - 默认在 `build/debug.keystore` 自动生成调试签名（别名 `qingying`，口令 `android`）；
 - 可用环境变量自定义：`QINGYING_KEYSTORE`、`QINGYING_KS_PASS`、`QINGYING_KEY_ALIAS`；
-- **请妥善保管发布密钥库**：后续版本必须使用同一签名，否则旧版本用户无法覆盖安装，只能卸载重装（会丢失本机数据）。
+- **请妥善保管发布密钥库**：后续版本必须使用同一签名，否则旧版本用户无法覆盖安装，只能卸载重装（会丢失本机数据）；
+- GitHub Releases 上的安装包自 v1.1.0 起使用同一发布签名，v1.1.5-fix1 起开发构建也统一为此密钥：可覆盖安装、无需卸载旧版。请只从 Releases 下载安装包；Actions 产物每次使用临时调试密钥，仅用于验证编译。
 
 ### 持续集成
 
@@ -300,7 +299,7 @@ python3 build.py
 自动检查会**并发尝试 5 条线路**（GitHub Raw / API / 网页直链 / jsDelivr 双节点），并校验 `versionCode` 是否大于当前版本；仍失败时多为网络不可用，可在网络恢复后到「设置 → 关于 → 检查更新」重试（启动失败 12 秒也会自动重试一次）。
 
 **Q：更新时提示“签名不一致 / 无法安装”？**
-新旧版本使用了不同的签名密钥。请使用同一密钥库重新构建；已安装旧签名的用户需要卸载重装（本机数据会清除）。
+新旧版本使用了不同的签名密钥。自 v1.1.5-fix1 起全部构建与 Releases 统一签名；如果你之前装的是开发构建或更早来源，请卸载重装一次 v1.1.5-fix1，之后即可直接覆盖更新。
 
 **Q：支持哪些系统版本？**
 当前版本面向 Android 10 及以上；不同品牌系统对后台与悬浮窗的限制不同，建议在系统设置中允许自启动或后台运行。

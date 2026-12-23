@@ -1,14 +1,14 @@
 {
-  "versionCode": 7,
-  "versionName": "1.1.5",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5/qingying-1.1.5.apk",
+  "versionCode": 8,
+  "versionName": "1.1.5-fix1",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5-fix1/qingying-1.1.5-fix1.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5.apk",
-    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5.apk",
-    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.5.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
+    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5-fix1.apk",
+    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.5-fix1.apk"
   ],
-  "notes": "· 修复经纬度不准：真实定位按精度过滤（忽略粗基站/WiFi 定位），蓝点旁显示 ±精度；显示/输入与上报坐标系支持 WGS-84 / GCJ-02 / BD-09\n· 设置新增“定位经纬度”独立入口：输入坐标后可定位到地图或直接开始模拟\n· 设置新增“同时显示原始位置与虚拟位置”开关：关闭后模拟期间只显示虚拟位置（开启时保留原始蓝点，仅本机显示）\n· 搜索框只搜索地点；地图默认视角与多线路更新保持",
+  "notes": "· 统一签名：自本版起开发构建与 Releases 使用同一密钥，旧版（1.1.0 起）在应用内更新后可直接覆盖安装，无需卸载\n· 示例经纬度改为纽约示例（40.712742, -74.013382）\n· 保持 1.1.5 全部更新能力：多线路更新检查、双位置显示开关、定位经纬度独立入口与三坐标系",
   "force": false,
   "publishedAt": "2026-12-23"
 }
