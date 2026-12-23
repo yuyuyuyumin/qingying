@@ -3,8 +3,9 @@
   "versionName": "1.1.8",
   "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.8/qingying-1.1.8.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
+    "https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
     "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
     "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.8.apk",
     "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.8.apk"
   ],
