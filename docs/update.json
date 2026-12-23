@@ -1,14 +1,14 @@
 {
-  "versionCode": 8,
-  "versionName": "1.1.5-fix1",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5-fix1/qingying-1.1.5-fix1.apk",
+  "versionCode": 14,
+  "versionName": "1.1.8",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.8/qingying-1.1.8.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
-    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5-fix1.apk",
-    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.5-fix1.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
+    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.8.apk",
+    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.8.apk"
   ],
-  "notes": "· 统一签名：自本版起开发构建与 Releases 使用同一密钥，旧版（1.1.0 起）在应用内更新后可直接覆盖安装，无需卸载\n· 示例经纬度改为纽约示例（40.712742, -74.013382）\n· 保持 1.1.5 全部更新能力：多线路更新检查、双位置显示开关、定位经纬度独立入口与三坐标系",
+  "notes": "· 路线巡航到达终点后进入「保持模拟中」：停在终点不关闭模拟，可转为定点模拟或手动停止，转换前二次确认\n· 路线编辑新增帮助页；再次点击已选节点取消选中；长按节点弹出操作菜单；移动/删除可撤销\n· 新增「飞行」速度档（默认 800、上限 20000 km/h），骑行取消 120 km/h 上限；悬浮摇杆支持四档配速并即时调整\n· 修复高速移动时真实定位（fused）渗入与跳位；原始位置蓝点改为模拟开始时快照\n· 感谢 2 位捐赠者的支持：捐赠页新增感谢文案并展示「已有 2 人捐赠」，移除「已支持 ¥X」显示\n· 统一状态术语，优化 320dp 悬浮窗、44dp 触控区、选中对比度与编辑页细节",
   "force": false,
   "publishedAt": "2026-12-23"
 }

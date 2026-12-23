@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.5--fix1-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.8-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -22,10 +22,19 @@
 ## 升级与兼容说明
 
 - **签名统一**：GitHub Releases 自 v1.1.0 起所有安装包使用同一签名（SHA-256 `f7422e30…`），v1.1.5-fix1 起开发构建也统一为此密钥。从 Releases 安装的用户，安装新版**直接覆盖、无需卸载**，数据保留。
-- **v1.1.4 / v1.1.5 用户**：应用内自动检查（多线路）会提示 `v1.1.5-fix1`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
-- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-1.1.5-fix1.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
+- **v1.1.4 及以上用户**：应用内自动检查（多线路）会提示当前最新版 `v1.1.8`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
+- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-1.1.8.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
 - **请只从 Releases 下载安装**：Actions 里的 Artifact 与个人转发的调试包使用临时调试密钥，签名与 Releases 不一致（会提示“安装失败(-7) / 与已安装应用签名不同”）。
-- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装 `v1.1.5-fix1`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
+- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装当前最新版 `v1.1.8`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
+
+### 当前版本 v1.1.8 更新摘要
+
+- 路线到达终点后进入「保持模拟中」，可转为定点模拟或手动停止（转换前二次确认）；运行时长不再计入保持时间。
+- 路线编辑新增帮助页、长按节点菜单与撤销，再次点击已选节点可取消选中；选中态更醒目。
+- 新增「飞行」速度档（默认 800、上限 20000 km/h）；悬浮摇杆支持 步行 / 跑步 / 骑行 / 飞行 四档配速与微调。
+- 定位稳定性：模拟期间统一接管 gps / network / fused，修复高速移动时真实定位渗入与跳位；原始蓝点改为模拟开始时的快照。
+- 捐赠页展示「已有 2 人捐赠」与感谢文案，移除「已支持 ¥X」显示；**感谢两位捐赠者的支持**。
+- 本版为正式构建（无 debuggable 标记），签名与线上一致（`f7422e30…`），可直接覆盖安装。
 
 ## 这是什么
 
@@ -182,12 +191,12 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 
 ```json
 {
-  "versionCode": 8,
-  "versionName": "1.1.5-fix1",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5-fix1/qingying-1.1.5-fix1.apk",
+  "versionCode": 14,
+  "versionName": "1.1.8",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.8/qingying-1.1.8.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5-fix1.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5-fix1.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.8.apk"
   ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
@@ -209,7 +218,7 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.5-fix1`），上传构建产物 APK，命名为 `qingying-1.1.5-fix1.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.8`），上传构建产物 APK，命名为 `qingying-1.1.8.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
@@ -307,7 +316,7 @@ python3 build.py
 自动检查会**并发尝试 5 条线路**（GitHub Raw / API / 网页直链 / jsDelivr 双节点），并校验 `versionCode` 是否大于当前版本；仍失败时多为网络不可用，可在网络恢复后到「设置 → 关于 → 检查更新」重试（启动失败 12 秒也会自动重试一次）。
 
 **Q：更新时提示“签名不一致 / 无法安装”？**
-新旧版本使用了不同的签名密钥。自 v1.1.5-fix1 起全部构建与 Releases 统一签名；如果你之前装的是开发构建或更早来源，请卸载重装一次 v1.1.5-fix1，之后即可直接覆盖更新。
+新旧版本使用了不同的签名密钥。自 v1.1.5-fix1 起全部构建与 Releases 统一签名；如果你之前装的是开发构建或更早来源，请卸载重装一次当前最新版（v1.1.8），之后即可直接覆盖更新。
 
 **Q：支持哪些系统版本？**
 当前版本面向 Android 10 及以上；不同品牌系统对后台与悬浮窗的限制不同，建议在系统设置中允许自启动或后台运行。
