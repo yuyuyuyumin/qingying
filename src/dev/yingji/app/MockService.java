@@ -289,6 +289,7 @@ public class MockService extends Service {
             elapsedMs = 0;
             curBearing = SimState.bearing;
             SimState.mode = SimState.Mode.LOCATION;
+            SimState.realFusedAvailable = Prefs.showRealAndSim(this);
             SimState.error = null;
         }
         paused = false;
@@ -323,6 +324,7 @@ public class MockService extends Service {
         elapsedMs = 0;
         lastTick = SystemClock.elapsedRealtime();
         SimState.mode = SimState.Mode.ROUTE;
+        SimState.realFusedAvailable = Prefs.showRealAndSim(this);
         SimState.error = null;
         SimState.routeId = route.id;
         SimState.routeName = route.name;
@@ -366,6 +368,7 @@ public class MockService extends Service {
         curSpeed = 0f;
         joyMagnitude = 0f;
         SimState.mode = SimState.Mode.JOYSTICK;
+        SimState.realFusedAvailable = Prefs.showRealAndSim(this);
         SimState.error = null;
         SimState.routeId = null;
         SimState.routeName = null;
@@ -405,6 +408,7 @@ public class MockService extends Service {
         elapsedMs = 0;
         curSpeed = 0f;
         SimState.mode = SimState.Mode.IDLE;
+        SimState.realFusedAvailable = false;
         SimState.routeId = null;
         SimState.routeName = null;
         SimState.routeTotal = 0;
@@ -607,11 +611,15 @@ public class MockService extends Service {
             mockDenied = true;
         } catch (Throwable ignored) {
         }
-        try {
-            addProvider("fused", false);
-        } catch (Throwable ignored) {
-            // 部分系统不允许接管 fused，忽略即可，GPS/网络源仍可工作
+        if (!Prefs.showRealAndSim(this)) {
+            // 仅显示虚拟位置时，连同 fused 一起接管，覆盖更彻底
+            try {
+                addProvider("fused", false);
+            } catch (Throwable ignored) {
+                // 部分系统不允许接管 fused，忽略即可，GPS/网络源仍可工作
+            }
         }
+        // 开启“同时显示原始与虚拟位置”时保留 fused 为真实来源，供蓝点使用（不写入模拟值）
         if (mockDenied && providers.isEmpty()) {
             return false;
         }
@@ -667,12 +675,9 @@ public class MockService extends Service {
 
     private void writeLocation() {
         if (lm == null || providers.isEmpty()) return;
-        double outLat = curLat, outLng = curLng;
-        if (Prefs.outputGcj(this)) {
-            double[] g = Geo.wgsToGcj(curLat, curLng);
-            outLat = g[0];
-            outLng = g[1];
-        }
+        String outSys = Prefs.outputCoord(this);
+        double[] out = Geo.fromWgs(curLat, curLng, outSys);
+        double outLat = out[0], outLng = out[1];
         float acc = Prefs.accuracy(this);
         float alt = Prefs.altitude(this);
         for (String name : providers) {

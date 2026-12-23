@@ -84,6 +84,52 @@ public final class Geo {
         return new double[]{wLat, wLng};
     }
 
+    /** GCJ-02 → BD-09（百度坐标偏移）。 */
+    public static double[] gcjToBd09(double lat, double lng) {
+        double x = lng, y = lat;
+        double z = Math.sqrt(x * x + y * y) + 0.00002 * Math.sin(y * Math.PI * 3000.0 / 180.0);
+        double theta = Math.atan2(y, x) + 0.000003 * Math.cos(x * Math.PI * 3000.0 / 180.0);
+        return new double[]{z * Math.sin(theta) + 0.006, z * Math.cos(theta) + 0.0065};
+    }
+
+    /** BD-09 → GCJ-02。 */
+    public static double[] bd09ToGcj(double lat, double lng) {
+        double x = lng - 0.0065, y = lat - 0.006;
+        double z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * Math.PI * 3000.0 / 180.0);
+        double theta = Math.atan2(y, x) - 0.000003 * Math.cos(x * Math.PI * 3000.0 / 180.0);
+        return new double[]{z * Math.sin(theta), z * Math.cos(theta)};
+    }
+
+    public static double[] wgsToBd09(double lat, double lng) {
+        double[] g = wgsToGcj(lat, lng);
+        return gcjToBd09(g[0], g[1]);
+    }
+
+    public static double[] bd09ToWgs(double lat, double lng) {
+        double[] g = bd09ToGcj(lat, lng);
+        return gcjToWgs(g[0], g[1]);
+    }
+
+    /** 内部 WGS-84 → 指定坐标系（"gcj02" / "bd09" / 其他视为 WGS-84）。 */
+    public static double[] fromWgs(double lat, double lng, String sys) {
+        if ("gcj02".equals(sys)) return wgsToGcj(lat, lng);
+        if ("bd09".equals(sys)) return wgsToBd09(lat, lng);
+        return new double[]{lat, lng};
+    }
+
+    /** 指定坐标系 → 内部 WGS-84。 */
+    public static double[] toWgs(double lat, double lng, String sys) {
+        if ("gcj02".equals(sys)) return gcjToWgs(lat, lng);
+        if ("bd09".equals(sys)) return bd09ToWgs(lat, lng);
+        return new double[]{lat, lng};
+    }
+
+    public static String coordSystemName(String sys) {
+        if ("gcj02".equals(sys)) return "GCJ-02";
+        if ("bd09".equals(sys)) return "BD-09";
+        return "WGS-84";
+    }
+
     /** 解析 "纬度, 经度" 坐标；成功返回 {lat, lng}，失败返回 null。支持中文逗号与空格分隔。 */
     public static double[] parseCoordinate(String text) {
         if (text == null) return null;

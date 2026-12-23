@@ -26,6 +26,11 @@ public final class SimState {
     public static volatile double realLat = Double.NaN;
     public static volatile double realLng = Double.NaN;
     public static volatile boolean hasReal = false;
+    /** 真实定位精度（米）与定位时间（毫秒），用于过滤基站粗定位、保留更准的 GPS/融合结果。 */
+    public static volatile float realAccuracy = 0f;
+    public static volatile long realFixTime = 0L;
+    /** 本次模拟开始时，是否让系统 fused 源保持真实（供「同时显示原始位置」使用）。 */
+    public static volatile boolean realFusedAvailable = false;
 
     /** 路线回放进度。 */
     public static volatile String routeId = null;

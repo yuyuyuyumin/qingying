@@ -59,13 +59,35 @@ public final class Prefs {
         sp(c).edit().putString("map_source", v).apply();
     }
 
-    /** 上报给系统时是否转成 GCJ-02（国内部分应用期望该坐标系）。 */
-    public static boolean outputGcj(Context c) {
-        return sp(c).getBoolean("output_gcj", false);
+    // ---------------- 坐标系与位置显示 ----------------
+
+    /** 经纬度显示 / 输入使用的坐标系："wgs84"（默认）、"gcj02"、 "bd09"。内部数据始终为 WGS-84。 */
+    public static String displayCoord(Context c) {
+        return sp(c).getString("coord_display", "wgs84");
     }
 
-    public static void setOutputGcj(Context c, boolean v) {
-        sp(c).edit().putBoolean("output_gcj", v).apply();
+    public static void setDisplayCoord(Context c, String sys) {
+        sp(c).edit().putString("coord_display", sys).apply();
+    }
+
+    /** 写入系统模拟位置时使用的坐标系："wgs84"（默认）、"gcj02"、 "bd09"。 */
+    public static String outputCoord(Context c) {
+        String v = sp(c).getString("output_coord", "");
+        if (!v.isEmpty()) return v;
+        return sp(c).getBoolean("output_gcj", false) ? "gcj02" : "wgs84";
+    }
+
+    public static void setOutputCoord(Context c, String sys) {
+        sp(c).edit().putString("output_coord", sys).apply();
+    }
+
+    /** 模拟期间是否同时显示原始位置（蓝点）与虚拟位置；关闭后只显示虚拟位置。 */
+    public static boolean showRealAndSim(Context c) {
+        return sp(c).getBoolean("show_real_sim", true);
+    }
+
+    public static void setShowRealAndSim(Context c, boolean v) {
+        sp(c).edit().putBoolean("show_real_sim", v).apply();
     }
 
     /** 开始路线模拟时，是否在其他应用上层显示路线悬浮控制窗。 */

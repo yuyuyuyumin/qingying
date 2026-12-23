@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
     /** 从收藏 / 历史跳转到某个位置。 */
     public void openLocation(Place p) {
         LocationTab lt = (LocationTab) tabs[0];
-        lt.selectPlace(p, true);
+        lt.locateTo(p, p.address == null || p.address.isEmpty());
         if (current != 0) switchTab(0);
     }
 

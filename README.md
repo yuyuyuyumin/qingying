@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.4-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.5-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -35,14 +35,17 @@
 ### 位置模拟
 - 基于 Android 模拟位置接口，同时接管 `gps` / `network` / `fused` 定位源（不同机型可能无法接管 `fused`，其余源仍可工作）；
 - 其他应用读取到的定位即为你设定的模拟坐标；
-- 打开应用自动定位到真实位置（蓝色圆点）并显示地址，移动时持续跟随；
+- 打开应用自动定位到真实位置（蓝色圆点）并显示地址，移动时持续跟随；定位按精度过滤，忽略明显更粗的基站/WiFi 结果，蓝点旁显示 `±X m`；
+- 设置里可切换「同时显示原始位置与虚拟位置」：开启时模拟期间保留原始蓝点（仅本机显示，fused 融合定位提供真实值）；关闭后只显示虚拟位置且 gps/network/fused 全部接管；定位按精度过滤，忽略明显更粗的基站/WiFi 结果，蓝点旁显示 `±X m`；
+- 设置里可切换「同时显示原始位置与虚拟位置」：开启时模拟期间保留原始蓝点（仅本机显示，fused 融合定位提供真实值）；关闭后只显示虚拟位置且 gps/network/fused 全部接管；
 - 模拟运行期间暂时隐藏真实蓝点，只展示模拟位置，避免两个点造成混淆。
 
 ### 地图与选点
 - 自绘瓦片地图：平移、双指缩放、点按选点、标记与路线折线；
 - 底图可在 **高德地图**（默认，国内加载快，GCJ-02 显示转换）与 **OpenStreetMap**（WGS-84，需可访问海外网络）之间切换；
 - 地点搜索与逆地理编码使用 [Photon](https://photon.komoot.io/)（OpenStreetMap 数据）；
-- 支持直接输入 `纬度, 经度`（如 `39.9042, 116.4074`）；
+- 经纬度输入独立放在「设置 → 定位经纬度」：可分别填纬度/经度或粘贴 `纬度, 经度`（如 `24.37723, 109.52395`），选择“定位到地图”或“定位并开始模拟”；
+- 经纬度显示 / 输入格式与上报给系统的坐标系均支持 **WGS-84 / GCJ-02 / BD-09** 三选一（内部统一按 WGS-84 计算，避免不同地图坐标系混淆导致“不准”）；
 - 数据模型统一为 WGS-84，可在设置里选择上报时转为 GCJ-02；
 - 默认视角贴近街区，最高可放大到 20 级：超出底图瓦片级别时，自动用最高级瓦片平滑放大显示。
 
@@ -70,7 +73,20 @@
 - 收藏地点、收藏路线、最近 30 条模拟记录（仅保存在本机）；
 - 支持重命名、复制、删除；记录卡片可一键回到对应位置。
 
-### 动态更新
+### 经纬度与坐标系
+
+所有坐标在内部统一按 WGS-84 计算，界面与写入系统时再按设置换算：
+
+| 设置项（设置 → 经纬度与位置显示） | 选项 | 说明 |
+| --- | --- | --- |
+| 定位经纬度 | 纬度 / 经度输入 | 独立入口：可定位到地图，或“定位并开始模拟”；按当前显示格式解析 |
+| 经纬度显示 / 输入格式 | WGS-84 / GCJ-02 / BD-09 | 只影响界面显示与输入的数字；高德/腾讯等地图取到的坐标可选 GCJ-02，百度地图选 BD-09 |
+| 上报给系统的坐标系 | WGS-84 / GCJ-02 / BD-09 | 写入模拟位置时输出的坐标系，默认 WGS-84（大多数应用自行做偏移换算） |
+| 同时显示原始位置与虚拟位置 | 开 / 关 | 开：模拟期间仍显示原始蓝点（fused 融合定位，仅本机）；关：只显示虚拟位置，gps/network/fused 全部接管 |
+
+真实定位会做精度筛选：已有较准定位时忽略明显更粗的基站/WiFi 结果，蓝点旁实时显示精度 `±X m`。
+
+## 动态更新
 - 启动时静默检查 `docs/update.json`，版本更高即弹窗提示；检查失败 12 秒后自动重试一次；
 - 配置读取与安装包下载均支持**多线路并发 / 自动切换**（GitHub Raw、GitHub API、网页直链、jsDelivr 双节点），适配国内网络；
 - 应用内通过系统 DownloadManager 下载 APK，完成后拉起系统安装器；下载失败自动换线重试；
@@ -160,12 +176,12 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 
 ```json
 {
-  "versionCode": 6,
-  "versionName": "1.1.4",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.4/qingying-1.1.4.apk",
+  "versionCode": 7,
+  "versionName": "1.1.5",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.5/qingying-1.1.5.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.4.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.4.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.5.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.5.apk"
   ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
@@ -187,7 +203,7 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.4`），上传构建产物 APK，命名为 `qingying-1.1.4.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v1.1.5`），上传构建产物 APK，命名为 `qingying-1.1.5.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 

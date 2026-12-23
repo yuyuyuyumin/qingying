@@ -26,9 +26,9 @@ public class SettingsTab implements MainTab, SimState.Listener {
     private final ScrollView scroll;
     private final LinearLayout list;
     private LinearLayout permCard;
-    private TextView walkValue, runValue, cycleValue, intervalValue, altValue, accValue, mapValue, coordValue;
-    private CheckBox joyCb, overlayCb;
-    private boolean suppressJoy, suppressOverlay;
+    private TextView walkValue, runValue, cycleValue, intervalValue, altValue, accValue, mapValue, coordValue, displayCoordValue;
+    private CheckBox joyCb, overlayCb, showRealCb;
+    private boolean suppressJoy, suppressOverlay, suppressShowReal;
     private boolean shown;
 
     public SettingsTab(MainActivity act) {
@@ -100,12 +100,40 @@ public class SettingsTab implements MainTab, SimState.Listener {
                 val -> Prefs.setAccuracy(act, val)));
         list.addView(moveCard);
 
-        // 地图与坐标
-        addSection("地图与坐标");
+        // 地图
+        addSection("地图");
         LinearLayout mapCard = card();
-        mapValue = addSettingRow(mapCard, R.drawable.ic_my_location, "地图底图", true, v -> editMapSource());
-        coordValue = addSettingRow(mapCard, R.drawable.ic_flag, "上报坐标系", false, v -> editCoordSystem());
+        mapValue = addSettingRow(mapCard, R.drawable.ic_my_location, "地图底图", false, v -> editMapSource());
         list.addView(mapCard);
+
+        // 经纬度与位置显示
+        addSection("经纬度与位置显示");
+        LinearLayout coordCard = card();
+        addSettingRow(coordCard, R.drawable.ic_flag, "定位经纬度（输入坐标）", true, v -> showCoordinateDialog());
+        displayCoordValue = addSettingRow(coordCard, R.drawable.ic_edit, "经纬度显示 / 输入格式", true, v -> editDisplayCoordSystem());
+        coordValue = addSettingRow(coordCard, R.drawable.ic_navigation, "上报给系统的坐标系", true, v -> editOutputCoordSystem());
+        LinearLayout showRealRow = Ui.row(act);
+        showRealRow.setPadding(Ui.dp(act, 14), Ui.dp(act, 10), Ui.dp(act, 10), Ui.dp(act, 10));
+        LinearLayout showRealCol = Ui.col(act);
+        showRealCol.addView(Ui.tv(act, "同时显示原始位置与虚拟位置", 15, Ui.TEXT, false));
+        TextView showRealSub = Ui.tv(act, "开启后模拟期间仍保留原始位置蓝点（仅本机参考）；关闭后只显示虚拟位置。下次开始模拟时生效。", 12, Ui.TEXT2, false);
+        LinearLayout.LayoutParams srlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        srlp.topMargin = Ui.dp(act, 2);
+        showRealCol.addView(showRealSub, srlp);
+        showRealRow.addView(showRealCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        showRealCb = new CheckBox(act);
+        showRealCb.setButtonTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{-android.R.attr.state_checked}},
+                new int[]{Ui.BLUE, 0xFFB0B4B8}));
+        showRealCb.setOnCheckedChangeListener((b1, checked) -> {
+            if (suppressShowReal) return;
+            Prefs.setShowRealAndSim(act, checked);
+            Ui.snackbar(act, checked ? "模拟期间将同时显示原始位置蓝点（下次模拟生效）" : "模拟期间只显示虚拟位置（下次模拟生效）");
+        });
+        showRealRow.addView(showRealCb, new LinearLayout.LayoutParams(Ui.dp(act, 48), Ui.dp(act, 48)));
+        coordCard.addView(showRealRow);
+        list.addView(coordCard);
 
         // 摇杆
         addSection("悬浮摇杆");
@@ -326,7 +354,11 @@ public class SettingsTab implements MainTab, SimState.Listener {
         altValue.setText(String.format(Locale.US, "%.0f m", Prefs.altitude(act)));
         accValue.setText(String.format(Locale.US, "%.0f m", Prefs.accuracy(act)));
         mapValue.setText("amap".equals(Prefs.mapSource(act)) ? "高德地图" : "OpenStreetMap");
-        coordValue.setText(Prefs.outputGcj(act) ? "GCJ-02" : "WGS-84");
+        coordValue.setText(Geo.coordSystemName(Prefs.outputCoord(act)));
+        displayCoordValue.setText(Geo.coordSystemName(Prefs.displayCoord(act)));
+        suppressShowReal = true;
+        showRealCb.setChecked(Prefs.showRealAndSim(act));
+        suppressShowReal = false;
     }
 
     /** 捐赠开发者入口卡片。 */
@@ -582,17 +614,136 @@ public class SettingsTab implements MainTab, SimState.Listener {
                 .show();
     }
 
-    private void editCoordSystem() {
-        boolean gcj = Prefs.outputGcj(act);
+    private void editDisplayCoordSystem() {
+        String cur = Prefs.displayCoord(act);
+        String[] keys = {"wgs84", "gcj02", "bd09"};
+        int checked = 0;
+        for (int i = 0; i < keys.length; i++) if (keys[i].equals(cur)) checked = i;
         new AlertDialog.Builder(act)
-                .setTitle("上报坐标系")
-                .setSingleChoiceItems(new String[]{"WGS-84（国际标准，推荐）", "GCJ-02（国测局坐标）"},
-                        gcj ? 1 : 0, (d, which) -> {
-                            Prefs.setOutputGcj(act, which == 1);
+                .setTitle("经纬度显示 / 输入格式")
+                .setSingleChoiceItems(new String[]{"WGS-84（GPS 原始坐标）", "GCJ-02（高德 / 腾讯地图）", "BD-09（百度地图）"},
+                        checked, (d, which) -> {
+                            Prefs.setDisplayCoord(act, keys[which]);
+                            refreshValues();
+                            Ui.snackbar(act, "已切换为 " + Geo.coordSystemName(keys[which]) + "，内部仍按 WGS-84 计算");
+                            d.dismiss();
+                        })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void editOutputCoordSystem() {
+        String cur = Prefs.outputCoord(act);
+        String[] keys = {"wgs84", "gcj02", "bd09"};
+        int checked = 0;
+        for (int i = 0; i < keys.length; i++) if (keys[i].equals(cur)) checked = i;
+        new AlertDialog.Builder(act)
+                .setTitle("上报给系统的坐标系")
+                .setSingleChoiceItems(new String[]{"WGS-84（国际标准，推荐）", "GCJ-02（国测局坐标）", "BD-09（百度坐标）"},
+                        checked, (d, which) -> {
+                            Prefs.setOutputCoord(act, keys[which]);
                             refreshValues();
                             d.dismiss();
                         })
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    private EditText coordinateInput(String hint) {
+        EditText et = new EditText(act);
+        et.setHint(hint);
+        et.setHintTextColor(Ui.HINT);
+        et.setTextColor(Ui.TEXT);
+        et.setSingleLine(true);
+        et.setTextSize(15);
+        et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        return et;
+    }
+
+    /** 解析两个输入框：支持分别填纬度/经度，也支持把“lat, lng”整段粘贴到任一栏；按当前显示格式转 WGS-84。 */
+    private double[] parseCoordinateInputs(EditText latEt, EditText lngEt, String sys) {
+        String a = latEt.getText().toString().trim();
+        String b = lngEt.getText().toString().trim();
+        double lat, lng;
+        if (a.isEmpty() || b.isEmpty()) {
+            String one = a.isEmpty() ? b : a;
+            double[] pair = Geo.parseCoordinate(one);
+            if (pair == null) return null;
+            lat = pair[0];
+            lng = pair[1];
+        } else {
+            try {
+                lat = Double.parseDouble(a);
+                lng = Double.parseDouble(b);
+            } catch (Exception e) {
+                return null;
+            }
+            if (Math.abs(lat) > 90 && Math.abs(lng) <= 90 && Math.abs(lat) <= 180) {
+                double t = lat;
+                lat = lng;
+                lng = t;
+            }
+        }
+        if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+        return Geo.toWgs(lat, lng, sys);
+    }
+
+    private void showCoordinateDialog() {
+        final String sys = Prefs.displayCoord(act);
+        final String name = Geo.coordSystemName(sys);
+        LinearLayout box = Ui.col(act);
+        box.setPadding(Ui.dp(act, 20), Ui.dp(act, 4), Ui.dp(act, 20), 0);
+        TextView tip = Ui.tv(act, "按当前格式 " + name + " 输入纬度、经度；也可把“纬度, 经度”整段粘贴到任一栏。", 12, Ui.TEXT2, false);
+        tip.setLineSpacing(Ui.dpf(act, 2), 1f);
+        box.addView(tip);
+        final EditText latEt = coordinateInput("纬度，如 24.37723");
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp1.topMargin = Ui.dp(act, 10);
+        box.addView(latEt, lp1);
+        final EditText lngEt = coordinateInput("经度，如 109.52395");
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp2.topMargin = Ui.dp(act, 8);
+        box.addView(lngEt, lp2);
+        final AlertDialog dlg = new AlertDialog.Builder(act)
+                .setTitle("定位经纬度（" + name + "）")
+                .setView(box)
+                .setPositiveButton("定位到地图", null)
+                .setNeutralButton("定位并开始模拟", null)
+                .setNegativeButton("取消", null)
+                .create();
+        dlg.setOnShowListener(d -> {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                double[] wgs = parseCoordinateInputs(latEt, lngEt, sys);
+                if (wgs == null) {
+                    Ui.snackbar(act, "请输入有效的经纬度（纬度 -90~90，经度 -180~180）");
+                    return;
+                }
+                dlg.dismiss();
+                Ui.hideKeyboard(act);
+                act.openLocation(new Place(Storage.newId(), "自定义坐标", "", wgs[0], wgs[1]));
+            });
+            dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                double[] wgs = parseCoordinateInputs(latEt, lngEt, sys);
+                if (wgs == null) {
+                    Ui.snackbar(act, "请输入有效的经纬度（纬度 -90~90，经度 -180~180）");
+                    return;
+                }
+                if (!Perms.hasLocation(act)) {
+                    Help.showLocationHelp(act);
+                    return;
+                }
+                if (!Perms.canMock(act)) {
+                    Help.showMockHelp(act);
+                    return;
+                }
+                dlg.dismiss();
+                Ui.hideKeyboard(act);
+                act.openLocation(new Place(Storage.newId(), "自定义坐标", "", wgs[0], wgs[1]));
+                MockService.startLocation(act, wgs[0], wgs[1]);
+            });
+        });
+        dlg.show();
     }
 }

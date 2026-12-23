@@ -88,7 +88,7 @@ public class LocationTab implements MainTab, SimState.Listener {
         pill.addView(Ui.icon(act, R.drawable.ic_search, Ui.TEXT2, 20));
 
         searchEt = new EditText(act);
-        searchEt.setHint("搜索地点或输入坐标");
+        searchEt.setHint("搜索地点");
         searchEt.setHintTextColor(Ui.HINT);
         searchEt.setTextColor(Ui.TEXT);
         searchEt.setTextSize(15);
@@ -323,6 +323,13 @@ public class LocationTab implements MainTab, SimState.Listener {
         reverseGeocode(p);
     }
 
+    /** 设置页输入经纬度 / 历史记录跳转：选中并可选逆地理编码。 */
+    public void locateTo(Place p, boolean doReverse) {
+        reverseToken++;
+        selectPlace(p, true);
+        if (doReverse) reverseGeocode(p);
+    }
+
     /** 供其他页面调用：定位到某个已选地点。 */
     public void selectPlace(Place p, boolean center) {
         sel = p;
@@ -361,15 +368,6 @@ public class LocationTab implements MainTab, SimState.Listener {
     private void doSearch() {
         String q = searchEt.getText().toString().trim();
         if (q.isEmpty()) return;
-        double[] coord = Geo.parseCoordinate(q);
-        if (coord != null) {
-            Ui.hideKeyboard(act);
-            reverseToken++;
-            Place p = new Place(Storage.newId(), "自定义坐标", "手动输入坐标", coord[0], coord[1]);
-            selectPlace(p, true);
-            reverseGeocode(p);
-            return;
-        }
         if (searching) return;
         searching = true;
         searchSpin.setVisibility(View.VISIBLE);
@@ -429,7 +427,7 @@ public class LocationTab implements MainTab, SimState.Listener {
             };
         }
         if (locUpdates) return;
-        for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+        for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, "fused"}) {
             try {
                 Location last = lm.getLastKnownLocation(p);
                 if (last != null) onRealLocation(last);
@@ -442,23 +440,61 @@ public class LocationTab implements MainTab, SimState.Listener {
 
     private void onRealLocation(Location location) {
         if (location == null) return;
-        // 模拟期间系统返回的是模拟坐标，不能覆盖真实位置
-        if (SimState.isRunning()) return;
+        boolean simulating = SimState.isRunning();
+        if (simulating) {
+            // 模拟期间：gps/network 返回的是本应用写的模拟值，忽略；
+            // 仅当开启“同时显示原始位置”且本次模拟保留 fused 为真实源时，fused 回调才是真实位置
+            boolean fusedReal = Prefs.showRealAndSim(act) && SimState.realFusedAvailable
+                    && "fused".equals(location.getProvider());
+            if (!fusedReal) return;
+        }
+        float acc = location.hasAccuracy() ? location.getAccuracy() : 9999f;
+        long now = System.currentTimeMillis();
+        long fixTime = location.getTime() > 0 ? location.getTime() : now;
+        long age = Math.max(0, now - fixTime);
+        if (SimState.hasReal) {
+            float curAcc = SimState.realAccuracy > 0 ? SimState.realAccuracy : 9999f;
+            long curAge = now - SimState.realFixTime;
+            // 明显更粗的定位（如基站/WiFi 粗定位）在已有较准定位时丢弃，避免蓝点乱跳
+            if (acc > Math.max(60f, curAcc * 2.5f) && curAge < 90000 && age < 60000) return;
+            if (age > 180000 && curAge < age) return;
+        }
         SimState.realLat = location.getLatitude();
         SimState.realLng = location.getLongitude();
+        SimState.realAccuracy = acc;
+        SimState.realFixTime = fixTime;
         SimState.hasReal = true;
-        if (!SimState.isRunning()) map.setRealPosition(SimState.realLat, SimState.realLng);
-        if (!autoCentered && shown && sel == null) {
+        if (!simulating) map.setRealPosition(SimState.realLat, SimState.realLng);
+        if (!simulating && !autoCentered && shown && sel == null) {
             autoCentered = true;
             Place p = new Place(Storage.newId(), "我的位置", "", SimState.realLat, SimState.realLng);
             selectPlace(p, false);
             map.animateTo(p.lat, p.lng, 17.2f);
             reverseGeocode(p);
         }
-        if (shown && !SimState.isRunning()) {
+        if (shown) {
             refresh();
             SimState.notifyChanged();
         }
+    }
+
+    /** 按「经纬度显示/输入格式」设置输出坐标文案。 */
+    private String displayCoordText(double lat, double lng) {
+        String sys = Prefs.displayCoord(act);
+        double[] p = Geo.fromWgs(lat, lng, sys);
+        return Geo.coordSystemName(sys) + "  " + Geo.formatCoord(p[0], p[1]);
+    }
+
+    private String shortDisplayCoord(double lat, double lng) {
+        String sys = Prefs.displayCoord(act);
+        double[] p = Geo.fromWgs(lat, lng, sys);
+        return Geo.formatCoord(p[0], p[1]);
+    }
+
+    private String realSummary() {
+        float a = SimState.realAccuracy;
+        String acc = (a > 0 && a < 5000 ? "±" + Math.round(a) + " m · " : "");
+        return "原始位置（蓝点）· " + acc + displayCoordText(SimState.realLat, SimState.realLng);
     }
 
     private void stopRealLocation() {
@@ -489,11 +525,11 @@ public class LocationTab implements MainTab, SimState.Listener {
             else addr = "暂无详细地址";
             addrTv.setText(addr);
             addrTv.setVisibility(View.VISIBLE);
-            coordTv.setText("WGS-84  " + Geo.formatCoord(sel.lat, sel.lng));
+            coordTv.setText(displayCoordText(sel.lat, sel.lng));
             coordTv.setVisibility(View.VISIBLE);
         } else {
             titleTv.setText("选择模拟位置");
-            addrTv.setText("点击地图选点，或使用上方搜索、坐标输入");
+            addrTv.setText("点击地图选点或使用上方搜索；经纬度可在「设置 → 定位经纬度」输入");
             addrTv.setVisibility(View.VISIBLE);
             coordTv.setVisibility(View.GONE);
         }
@@ -510,26 +546,35 @@ public class LocationTab implements MainTab, SimState.Listener {
             mainBtn.setAlpha(sel == null ? 0.45f : 1f);
             stopBtn.setVisibility(View.GONE);
             map.clearSimPosition();
-            // 空闲时显示真实位置蓝点与实时坐标
+            // 空闲时显示原始位置蓝点与实时坐标
             if (SimState.hasReal) {
                 realRow.setVisibility(View.VISIBLE);
-                realTv.setText("真实位置（蓝点）· " + Geo.formatCoord(SimState.realLat, SimState.realLng));
+                realTv.setText(realSummary());
                 map.setRealPosition(SimState.realLat, SimState.realLng);
             } else {
                 realRow.setVisibility(View.GONE);
                 map.clearRealPosition();
             }
         } else {
-            // 模拟期间只显示模拟位置，避免真实蓝点与模拟点同时出现造成混淆
-            realRow.setVisibility(View.GONE);
-            map.clearRealPosition();
+            // 模拟期间：是否同时显示原始位置蓝点由设置开关控制（默认开启）
+            boolean showReal = Prefs.showRealAndSim(act) && SimState.hasReal && SimState.realFusedAvailable;
+            if (showReal) {
+                realRow.setVisibility(View.VISIBLE);
+                realTv.setText(realSummary());
+                map.setRealPosition(SimState.realLat, SimState.realLng);
+            } else {
+                realRow.setVisibility(View.GONE);
+                map.clearRealPosition();
+            }
             map.setSimPosition(SimState.lat, SimState.lng);
             simTipTv.setVisibility(View.VISIBLE);
             statusRow.setVisibility(View.VISIBLE);
             if (mode == SimState.Mode.LOCATION) {
                 statusTv.setText("正在模拟位置 · " + Geo.formatClock(SimState.elapsedMs));
-                extraTv.setText(Geo.formatCoord(SimState.lat, SimState.lng));
-                simTipTv.setText("其他应用读取到的定位即为此模拟坐标；真实蓝点已临时隐藏");
+                extraTv.setText(shortDisplayCoord(SimState.lat, SimState.lng));
+                simTipTv.setText(showReal
+                        ? "其他应用读取到的定位即为此模拟坐标；蓝点为原始位置，仅本机显示"
+                        : "其他应用读取到的定位即为此模拟坐标；原始蓝点已隐藏");
                 boolean differs = sel != null && Geo.distance(sel.lat, sel.lng, SimState.lat, SimState.lng) > 1.5;
                 if (differs) {
                     mainBtn.setVisibility(View.VISIBLE);
@@ -544,13 +589,17 @@ public class LocationTab implements MainTab, SimState.Listener {
                 statusTv.setText("路线「" + (SimState.routeName == null ? "未命名" : SimState.routeName) + "」模拟中 · "
                         + String.format(java.util.Locale.US, "%.0f%%", pct));
                 extraTv.setText(SimState.routePaused ? "已暂停" : Geo.formatClock(SimState.elapsedMs));
-                simTipTv.setText("路线移动中 · 其他应用读取到的即为此模拟坐标");
+                simTipTv.setText(showReal
+                        ? "路线移动中 · 其他应用读取到的即为此模拟坐标；蓝点为原始位置，仅本机显示"
+                        : "路线移动中 · 其他应用读取到的即为此模拟坐标");
                 mainBtn.setVisibility(View.GONE);
                 stopBtn.setVisibility(View.VISIBLE);
             } else {
                 statusTv.setText("摇杆控制中 · " + Geo.formatClock(SimState.elapsedMs));
                 extraTv.setText(Geo.formatSpeedKmh(SimState.speed));
-                simTipTv.setText("摇杆移动中 · 其他应用读取到的即为此模拟坐标");
+                simTipTv.setText(showReal
+                        ? "摇杆移动中 · 其他应用读取到的即为此模拟坐标；蓝点为原始位置，仅本机显示"
+                        : "摇杆移动中 · 其他应用读取到的即为此模拟坐标");
                 mainBtn.setVisibility(View.GONE);
                 stopBtn.setVisibility(View.VISIBLE);
             }
