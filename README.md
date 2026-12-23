@@ -4,7 +4,7 @@
 
 **简洁、克制的 Android 位置模拟工具** —— 地图选点、路线回放与悬浮控制窗
 
-黑 · 灰 · 白配色 / 白色文字 / Google 淡蓝按钮 / 纯 Android 框架 · 无第三方 SDK
+黑 · 灰 · 白配色 / 白色文字 / 淡蓝按钮 / 纯 Android 框架 · 无第三方 SDK
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
