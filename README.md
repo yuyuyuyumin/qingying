@@ -112,13 +112,8 @@
 ## 界面预览
 
 <p align="center">
- 
-  <img src="docs/screenshots/03-route-editor.png" width="50%" alt="路线编辑：途经点、速度与播放方式" />
-</p>
-<p align="center">
-</p>
-<p align="center">
-  <img src="docs/screenshots/04-route-overlay.png" width="50%" alt="路线模拟悬浮控制窗（显示在其它应用上层）" />
+  <img src="docs/screenshots/03-route-editor.png" width="49%" alt="路线编辑：途经点、速度与播放方式" />
+  <img src="docs/screenshots/04-route-overlay.png" width="49%" alt="路线模拟悬浮控制窗（显示在其它应用上层）" />
 </p>
 <p align="center">
   <sub>路线悬浮控制窗：在其他应用上层查看进度、调速、暂停或停止</sub>
