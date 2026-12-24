@@ -112,15 +112,13 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/screenshots/01-settings.png" width="30%" alt="设置页：位置信息声明、捐赠开发者入口、权限清单" />
-  <img src="docs/screenshots/02-donate.png" width="30%" alt="捐赠开发者：开发说明与金额选择" />
-  <img src="docs/screenshots/03-route-editor.png" width="30%" alt="路线编辑：途经点、速度与播放方式" />
+ 
+  <img src="docs/screenshots/03-route-editor.png" width="50%" alt="路线编辑：途经点、速度与播放方式" />
 </p>
 <p align="center">
-  <sub>设置页 · 捐赠开发者 · 路线编辑</sub>
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-route-overlay.png" width="62%" alt="路线模拟悬浮控制窗（显示在其它应用上层）" />
+  <img src="docs/screenshots/04-route-overlay.png" width="50%" alt="路线模拟悬浮控制窗（显示在其它应用上层）" />
 </p>
 <p align="center">
   <sub>路线悬浮控制窗：在其他应用上层查看进度、调速、暂停或停止</sub>
