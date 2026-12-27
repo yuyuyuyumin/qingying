@@ -9,7 +9,7 @@
     "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2.apk",
     "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-2.0.2.apk"
   ],
-  "notes": "· 底部导航改为悬浮圆角胶囊：选中项展开图标+文字，可按住横滑即时预览切页、松手磁吸落位\n· 搜索框收起为右侧圆形按钮，点击从右展开，点外部/失焦/收键盘自动收回；双指缩放不再误旋转地图\n· 路线卡片可直接设置「按里程暂停」，到点自动暂停且模拟保持；途经点上限提升至 80\n· 统一接管 gps/network/fused，精度收紧至 5m/10m；华为/荣耀新增分步引导与诊断\n· 修复切页闪退与卡顿；新增飞行速度档",
+  "notes": "· 底部导航改为悬浮圆角胶囊：选中项展开图标+文字，可按住横滑即时预览切页、松手磁吸落位\n· 搜索框收起为右侧圆形按钮，点击从右展开，点外部/失焦/收键盘自动收回；地图双指旋转恢复并降灵敏度（35% + 6° 死区）\n· 路线卡片可直接设置「按里程暂停」，到点自动暂停且模拟保持；途经点上限提升至 80\n· 统一接管 gps/network/fused，精度收紧至 5m/10m；华为/荣耀新增分步引导与诊断\n· 修复切页闪退与卡顿；新增飞行速度档",
   "force": false,
-  "publishedAt": "2026-12-27"
+  "publishedAt": "2026-12-28"
 }

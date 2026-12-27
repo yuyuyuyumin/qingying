@@ -9,26 +9,34 @@ import java.lang.reflect.Field;
 /**
  * 地图触摸守护（装在 LocationTab 的 MapView 上，监听但不消费事件）：
  * <ul>
- *   <li><b>降低双指旋转灵敏度</b>：MapView 自带的双指手势会把两指连线角度变化 1:1 地转成地图旋转，
- *       捏合放大时手指稍微不对称地图就会跟着转。这里在事件进入 MapView 之前，把两指连线角度的
- *       变化用绕中点的反向等距旋转抵消（保留 {@link #ROTATE_KEEP} 比例），不改变两指距离与中点，
- *       所以缩放、平移保持原样，旋转不再抢戏；</li>
+ *   <li><b>驯服双指旋转</b>：MapView 原生把两指连线的角度变化 1:1 转成地图旋转，
+ *       捏合放大时两指稍不对称地图就跟着转。这里保留双指旋转手势但做了两件事：
+ *       ① 旋转死区 {@link #ROTATE_DEADZONE_DEG}：累计角度变化没超过死区前不旋转，吸附捏合时的轻微偏转；
+ *       ② 超过死区后只按 {@link #ROTATE_KEEP} 的比例施加旋转（默认 35%）。
+ *       实现方式是在事件进入 MapView 之前，绕两指中点做等距的旋转修正（不改变两指距离与中点），
+ *       所以缩放、平移与原生完全一致；</li>
  *   <li>把触摸交给 {@link HiddenSearchController}：落在搜索框内的触摸被吞掉（防拖动地图），
  *       落在外部时收起搜索框（点击外部收起）。</li>
  * </ul>
  */
 final class MapTouchGuard implements View.OnTouchListener {
 
-    /** 双指旋转保留比例：0 = 完全不让双指手势旋转地图（默认），1 = 原生行为。 */
-    private static final float ROTATE_KEEP = 0f;
+    /** 双指旋转保留比例：0.35 = 原生灵敏度的 35%；0 = 禁用双指旋转，1 = 原生行为。 */
+    private static final float ROTATE_KEEP = 0.35f;
+    /** 旋转死区（度）：本次手势累计的角度变化在死区内不旋转（防止捏合缩放时被误判成旋转）。 */
+    private static final float ROTATE_DEADZONE_DEG = 6f;
 
     private final HiddenSearchController search;
     private final Object mapObj;
     private final Field fFinger0;
     private final Field fFinger1;
-    private final float[] prev0 = new float[2];
-    private final float[] prev1 = new float[2];
-    private boolean hasPrev;
+
+    // 双指旋转状态
+    private boolean tracking;
+    private float rawPrevAngle;    // 上一帧两指真实连线角度（未修正）
+    private float seenPrevAngle;   // 上一帧 MapView 实际看到的连线角度（修正后）
+    private float accumRaw;        // 本次手势累计的原始角度变化
+    private float applied;         // 已施加给 MapView 的累计旋转角
 
     MapTouchGuard(Object locationTab, HiddenSearchController search) {
         this.search = search;
@@ -68,7 +76,7 @@ final class MapTouchGuard implements View.OnTouchListener {
         if (search != null && search.onMapTouch(event)) {
             return true;
         }
-        if (ROTATE_KEEP < 0.999f) {
+        if (ROTATE_KEEP < 0.999f || ROTATE_DEADZONE_DEG > 0f) {
             try {
                 dampRotation(event);
             } catch (Throwable ignored) {
@@ -77,53 +85,62 @@ final class MapTouchGuard implements View.OnTouchListener {
         return false;
     }
 
-    /** 抵消双指连线角度的变化（绕两指中点反向旋转事件），保持距离与中点不变。 */
+    /** 双指旋转：死区 + 比例，绕两指中点等距修正事件，缩放/平移不受影响。 */
     private void dampRotation(MotionEvent e) {
         int action = e.getActionMasked();
         if (e.getPointerCount() < 2) {
-            hasPrev = false;
+            tracking = false;
             return;
         }
         int i0 = indexOfFinger(e, fFinger0, 0);
         int i1 = indexOfFinger(e, fFinger1, 1);
         if (i0 < 0 || i1 < 0 || i0 == i1) {
-            hasPrev = false;
+            tracking = false;
             return;
         }
         float x0 = e.getX(i0);
         float y0 = e.getY(i0);
         float x1 = e.getX(i1);
         float y1 = e.getY(i1);
+        float rawAngle = (float) Math.toDegrees(Math.atan2(y1 - y0, x1 - x0));
 
-        if (action != MotionEvent.ACTION_MOVE || !hasPrev) {
-            prev0[0] = x0;
-            prev0[1] = y0;
-            prev1[0] = x1;
-            prev1[1] = y1;
-            hasPrev = true;
+        if (action != MotionEvent.ACTION_MOVE || !tracking) {
+            tracking = true;
+            rawPrevAngle = rawAngle;
+            seenPrevAngle = rawAngle;
+            accumRaw = 0f;
+            applied = 0f;
             return;
         }
 
-        double aPrev = Math.atan2(prev1[1] - prev0[1], prev1[0] - prev0[0]);
-        double aCur = Math.atan2(y1 - y0, x1 - x0);
-        double delta = Math.toDegrees(aCur - aPrev);
-        while (delta > 180.0) delta -= 360.0;
-        while (delta < -180.0) delta += 360.0;
+        float dRaw = wrapDeg(rawAngle - rawPrevAngle);
+        rawPrevAngle = rawAngle;
+        accumRaw = wrapDeg(accumRaw + dRaw);
 
-        double fix = -delta * (1.0 - ROTATE_KEEP);
-        if (Math.abs(fix) > 0.01) {
+        float abs = Math.abs(accumRaw);
+        float target = abs <= ROTATE_DEADZONE_DEG
+                ? 0f
+                : Math.signum(accumRaw) * (abs - ROTATE_DEADZONE_DEG) * ROTATE_KEEP;
+        float deltaApply = target - applied;
+        applied = target;
+
+        // 让 MapView 看到的连线角度 = 上一帧它看到的角度 + 本帧应施加的旋转量
+        float wantSeen = wrapDeg(seenPrevAngle + deltaApply);
+        float fix = wrapDeg(wantSeen - rawAngle);
+        if (Math.abs(fix) > 0.01f) {
             float mx = (x0 + x1) * 0.5f;
             float my = (y0 + y1) * 0.5f;
             Matrix m = new Matrix();
-            m.setRotate((float) fix, mx, my);
+            m.setRotate(fix, mx, my);
             e.transform(m);
         }
+        seenPrevAngle = wantSeen;
+    }
 
-        // 以 MapView 实际收到（变换后）的坐标作为下一帧基准
-        prev0[0] = e.getX(i0);
-        prev0[1] = e.getY(i0);
-        prev1[0] = e.getX(i1);
-        prev1[1] = e.getY(i1);
+    private static float wrapDeg(float deg) {
+        while (deg > 180f) deg -= 360f;
+        while (deg < -180f) deg += 360f;
+        return deg;
     }
 
     private int indexOfFinger(MotionEvent e, Field field, int fallbackIndex) {

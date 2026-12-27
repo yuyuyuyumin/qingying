@@ -22,7 +22,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = "v5"
+VERSION = "v6"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "out")
