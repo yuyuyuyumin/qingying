@@ -1,15 +1,15 @@
 {
-  "versionCode": 19,
-  "versionName": "2.0.2-fix1",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2-fix1/qingying-2.0.2-fix1.apk",
+  "versionCode": 20,
+  "versionName": "2.0.2-fix2",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2-fix2/qingying-2.0.2-fix2.apk",
   "apkMirrors": [
-    "https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix1.apk",
-    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix1.apk",
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix1.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2-fix1.apk",
-    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-2.0.2-fix1.apk"
+    "https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix2.apk",
+    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix2.apk",
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix2.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2-fix2.apk",
+    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-2.0.2-fix2.apk"
   ],
-  "notes": "· 大版本更新（2.0.2-fix1）：底部导航改为悬浮圆角胶囊，选中项展开图标+文字；搜索框收起为右侧圆形按钮，点击从右展开\n· 地图双指旋转已恢复并调低灵敏度（保留原生 35% + 6° 旋转死区），缩放/平移不受影响\n· 路线卡片可设置「按里程暂停」，到点自动暂停且模拟保持；途经点上限 80；统一接管 gps/network/fused，精度收紧至 5m/10m\n· 华为/荣耀新增分步引导与诊断；修复切页闪退与卡顿；新增飞行速度档\n· 本次为大版本更新，打开应用将直接推送更新，请立即更新",
-  "force": true,
+  "notes": "· 大版本更新（2.0.2-fix2）：底部导航改为悬浮圆角胶囊，选中项展开图标+文字；搜索框收起为右侧圆形按钮，点击从右展开\n· 地图双指旋转已恢复并调低灵敏度（保留原生 35% + 6° 旋转死区），缩放/平移不受影响\n· 路线卡片可设置「按里程暂停」，到点自动暂停且模拟保持；途经点上限 80；统一接管 gps/network/fused，精度收紧至 5m/10m\n· 华为/荣耀新增分步引导与诊断；修复切页闪退与卡顿；新增飞行速度档\n· 不强制更新：可选择「稍后更新」，下次进入应用会再次提示",
+  "force": false,
   "publishedAt": "2026-12-28"
 }
