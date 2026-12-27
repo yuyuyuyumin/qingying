@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-2.0.2-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.0.2--fix1-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -22,13 +22,14 @@
 ## 升级与兼容说明
 
 - **签名统一**：GitHub Releases 自 v1.1.0 起所有安装包使用同一签名（SHA-256 `f7422e30…`），v1.1.5-fix1 起开发构建也统一为此密钥。从 Releases 安装的用户，安装新版**直接覆盖、无需卸载**，数据保留。
-- **v1.1.4 及以上用户**：应用内自动检查（多线路）会提示当前最新版 `v2.0.2`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
-- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-2.0.2.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
+- **v1.1.4 及以上用户**：应用内自动检查（多线路）会提示当前最新版 `v2.0.2-fix1`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
+- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-2.0.2-fix1.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
 - **请只从 Releases 下载安装**：Actions 里的 Artifact 与个人转发的调试包使用临时调试密钥，签名与 Releases 不一致（会提示“安装失败(-7) / 与已安装应用签名不同”）。
-- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装当前最新版 `v2.0.2`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
+- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装当前最新版 `v2.0.2-fix1`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
 
-### 当前版本 v2.0.2 更新摘要
+### 当前版本 v2.0.2-fix1 更新摘要
 
+- 本次为大版本更新：打开应用即强制推送更新（更新配置 `force: true`，不可跳过、不可点击外部关闭）。
 - 底部导航改为悬浮圆角胶囊，选中项展开为图标 + 文字；支持按住横滑预览切页、松手磁吸落位；位置页搜索框收起为右侧圆形搜索按钮，点击从右展开。
 - 地图双指旋转恢复并调低灵敏度（保留原生 35% + 6° 旋转死区）；路线卡片底部新增「按里程暂停」，到点自动暂停且模拟保持；途经点上限提升至 80。
 - 模拟期间统一接管 gps / network / fused，定位精度收紧至 5m / 10m，缓解「GPS 信号弱」提示；保留飞行速度档。
@@ -183,16 +184,16 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 
 ```json
 {
-  "versionCode": 18,
-  "versionName": "2.0.2",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2/qingying-2.0.2.apk",
+  "versionCode": 19,
+  "versionName": "2.0.2-fix1",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2-fix1/qingying-2.0.2-fix1.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2-fix1.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2-fix1.apk"
   ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
-  "force": false,
-  "publishedAt": "2026-12-27"
+  "force": true,
+  "publishedAt": "2026-12-28"
 }
 ```
 
@@ -210,7 +211,7 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v2.0.2`），上传构建产物 APK，命名为 `qingying-2.0.2.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v2.0.2-fix1`），上传构建产物 APK，命名为 `qingying-2.0.2-fix1.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
