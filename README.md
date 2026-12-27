@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Android-10%2B-8AB4F8?style=flat-square)
 ![Language](https://img.shields.io/badge/Java-100%25-8AB4F8?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.8-8AB4F8?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.0.2-8AB4F8?style=flat-square)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8AB4F8?style=flat-square)
 
 [功能特性](#功能特性) · [界面预览](#界面预览) · [快速开始](#快速开始) · [权限与隐私](#权限与隐私) · [动态更新](#动态更新) · [构建](#构建) · [常见问题](#常见问题)
@@ -22,18 +22,18 @@
 ## 升级与兼容说明
 
 - **签名统一**：GitHub Releases 自 v1.1.0 起所有安装包使用同一签名（SHA-256 `f7422e30…`），v1.1.5-fix1 起开发构建也统一为此密钥。从 Releases 安装的用户，安装新版**直接覆盖、无需卸载**，数据保留。
-- **v1.1.4 及以上用户**：应用内自动检查（多线路）会提示当前最新版 `v1.1.8`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
-- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-1.1.8.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
+- **v1.1.4 及以上用户**：应用内自动检查（多线路）会提示当前最新版 `v2.0.2`，点「立即更新」下载后直接安装即可；也可在「设置 → 关于 → 检查更新」手动检查（失败自动切备用线路）。
+- **v1.1.0 ~ v1.1.3 用户**：旧版内置的是单线路更新检查（`raw.githubusercontent.com`），国内网络下可能收不到推送或提示网络失败。请到 [Releases](https://github.com/yuyuyuyumin/qingying/releases/latest) 手动下载 `qingying-2.0.2.apk` 安装一次（同签名直接覆盖，无需卸载）；装上之后自动更新即走 5 条配置线路 + 4 条 APK 镜像。
 - **请只从 Releases 下载安装**：Actions 里的 Artifact 与个人转发的调试包使用临时调试密钥，签名与 Releases 不一致（会提示“安装失败(-7) / 与已安装应用签名不同”）。
-- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装当前最新版 `v1.1.8`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
+- **曾装过调试签名版（签名 `c0ca4b2e…`）的旧安装**：安卓不允许原地更换签名，需卸载一次后安装当前最新版 `v2.0.2`；卸载前可先备份本机数据（收藏、路线、运动参数、捐赠记录）。
 
-### 当前版本 v1.1.8 更新摘要
+### 当前版本 v2.0.2 更新摘要
 
-- 路线到达终点后进入「保持模拟中」，可转为定点模拟或手动停止（转换前二次确认）；运行时长不再计入保持时间。
-- 路线编辑新增帮助页、长按节点菜单与撤销，再次点击已选节点可取消选中；选中态更醒目。
-- 新增「飞行」速度档（默认 800、上限 20000 km/h）；悬浮摇杆支持 步行 / 跑步 / 骑行 / 飞行 四档配速与微调。
-- 定位稳定性：模拟期间统一接管 gps / network / fused，修复高速移动时真实定位渗入与跳位；原始蓝点改为模拟开始时的快照。
-- 本版为正式构建（无 debuggable 标记），签名与线上一致（`f7422e30…`），可直接覆盖安装。
+- 底部导航改为悬浮圆角胶囊，选中项展开为图标 + 文字；支持按住横滑预览切页、松手磁吸落位；位置页搜索框收起为右侧圆形搜索按钮，点击从右展开。
+- 地图抑制双指捏合旋转；路线卡片底部新增「按里程暂停」，到点自动暂停且模拟保持；途经点上限提升至 80。
+- 模拟期间统一接管 gps / network / fused，定位精度收紧至 5m / 10m，缓解「GPS 信号弱」提示；保留飞行速度档。
+- 华为 / 荣耀新增分步引导与定位诊断，逐源展示接管状态并可一键复制报告；无法开启时降级为地图 / 路线 / 收藏可用。
+- 修复切换非位置标签闪退与常规切页卡顿；本版为正式构建，签名与线上一致（`f7422e30…`），可直接覆盖安装。
 
 ## 这是什么
 
@@ -66,9 +66,9 @@
 - 默认视角贴近街区，最高可放大到 20 级：超出底图瓦片级别时，自动用最高级瓦片平滑放大显示。
 
 ### 路线编辑与回放
-- 最多 **50** 个途经点：点地图按顺序添加；点选标记后可点地图移动，或删除该点；
+- 最多 **80** 个途经点：点地图按顺序添加；点选标记后可点地图移动，或删除该点；
 - 实时统计途经点数、全程距离、按当前速度模式估算的时长；
-- 三种速度模式：**步行 / 跑步 / 骑行**；三种播放方式：**单次 / 循环 / 往返**；
+- 四种速度模式：**步行 / 跑步 / 骑行 / 飞行**；三种播放方式：**单次 / 循环 / 往返**；
 - 回放状态：已走里程、剩余里程、剩余时间、进度条；支持暂停 / 继续 / 停止；
 - 模拟进行中会锁定节点编辑，避免修改正在回放的路线；
 - 新建路线自动以当前模拟位置（或真实位置）为中心，不再固定在北京；编辑面板默认收起，点面板右上角箭头展开速度 / 播放方式等设置，把地图留给途经点编辑。
@@ -183,16 +183,16 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 
 ```json
 {
-  "versionCode": 14,
-  "versionName": "1.1.8",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.8/qingying-1.1.8.apk",
+  "versionCode": 18,
+  "versionName": "2.0.2",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2/qingying-2.0.2.apk",
   "apkMirrors": [
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.8.apk"
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2.apk"
   ],
   "notes": "· 更新说明第一行\n· 更新说明第二行",
   "force": false,
-  "publishedAt": "2026-12-22"
+  "publishedAt": "2026-12-27"
 }
 ```
 
@@ -210,7 +210,7 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 **发布一个新版本**
 
 1. 修改源码版本号并构建（见 [构建](#构建)）；
-2. 在 GitHub 仓库创建 Release（如 `v1.1.8`），上传构建产物 APK，命名为 `qingying-1.1.8.apk`；
+2. 在 GitHub 仓库创建 Release（如 `v2.0.2`），上传构建产物 APK，命名为 `qingying-2.0.2.apk`；
 3. 更新 `docs/update.json` 的 `versionCode`、`versionName`、`apkUrl`、`apkMirrors`、`notes` 并提交；
 4. 已安装旧版本的用户下次打开应用（或手动点击「检查更新」）即可收到提示并更新。
 
@@ -225,6 +225,8 @@ https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/docs/update.json        
 ```
 aapt2 → javac → d8 → zipalign → apksigner
 ```
+
+> 2.0.2 的界面与交互补丁源码（悬浮胶囊导航、隐藏式搜索框、按里程暂停等）位于 [`elastic-nav/`](elastic-nav/README.md)，基于 2.0.2 底包以 `classes2.dex` 方式接入，不修改原版 `classes.dex`。
 
 ### 环境要求
 

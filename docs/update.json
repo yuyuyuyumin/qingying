@@ -1,15 +1,15 @@
 {
-  "versionCode": 14,
-  "versionName": "1.1.8",
-  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v1.1.8/qingying-1.1.8.apk",
+  "versionCode": 18,
+  "versionName": "2.0.2",
+  "apkUrl": "https://github.com/yuyuyuyumin/qingying/releases/download/v2.0.2/qingying-2.0.2.apk",
   "apkMirrors": [
-    "https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
-    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
-    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-1.1.8.apk",
-    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-1.1.8.apk",
-    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-1.1.8.apk"
+    "https://gcore.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2.apk",
+    "https://fastly.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2.apk",
+    "https://cdn.jsdelivr.net/gh/yuyuyuyumin/qingying@main/releases/qingying-2.0.2.apk",
+    "https://raw.githubusercontent.com/yuyuyuyumin/qingying/main/releases/qingying-2.0.2.apk",
+    "https://github.com/yuyuyuyumin/qingying/raw/main/releases/qingying-2.0.2.apk"
   ],
-  "notes": "· 路线巡航到达终点后进入「保持模拟中」：停在终点不关闭模拟，可转为定点模拟或手动停止，转换前二次确认\n· 路线编辑新增帮助页；再次点击已选节点取消选中；长按节点弹出操作菜单；移动/删除可撤销\n· 新增「飞行」速度档（默认 800、上限 20000 km/h），骑行取消 120 km/h 上限；悬浮摇杆支持四档配速并即时调整\n· 修复高速移动时真实定位（fused）渗入与跳位；原始位置蓝点改为模拟开始时快照\n· 感谢 2 位捐赠者的支持：捐赠页新增感谢文案并展示「已有 2 人捐赠」，移除「已支持 ¥X」显示\n· 统一状态术语，优化 320dp 悬浮窗、44dp 触控区、选中对比度与编辑页细节",
+  "notes": "· 底部导航改为悬浮圆角胶囊：选中项展开图标+文字，可按住横滑即时预览切页、松手磁吸落位\n· 搜索框收起为右侧圆形按钮，点击从右展开，点外部/失焦/收键盘自动收回；双指缩放不再误旋转地图\n· 路线卡片可直接设置「按里程暂停」，到点自动暂停且模拟保持；途经点上限提升至 80\n· 统一接管 gps/network/fused，精度收紧至 5m/10m；华为/荣耀新增分步引导与诊断\n· 修复切页闪退与卡顿；新增飞行速度档",
   "force": false,
-  "publishedAt": "2026-12-23"
+  "publishedAt": "2026-12-27"
 }
